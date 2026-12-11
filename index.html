@@ -408,6 +408,8 @@ header #btnIO.on{background:#fff;color:#0f6e73;border-color:#fff}
 .drop[hidden]{display:none!important}
 /* V1.4.4 曲線卡片上方色線改細 */
 .labs .lab{border-top-width:2px!important}
+/* V1.4.5 重點項目「全選」 */
+.chips label.pinall{font-weight:700;border-color:var(--vc);color:var(--vc)}
 </style>
 </head>
 <body>
@@ -452,7 +454,7 @@ header #btnIO.on{background:#fff;color:#0f6e73;border-color:#fff}
 <div class="wrap">
   <header>
     <div>
-      <h1>健康記錄機器人<span class="ver" title="2026-11-28：曲線卡片上方色線改細">V1.4.4</span><span class="sample" id="sampleTag">尚無資料</span></h1>
+      <h1>健康記錄機器人<span class="ver" title="2026-12-11：重點項目加入全選">V1.4.5</span><span class="sample" id="sampleTag">尚無資料</span></h1>
       <p class="sub" id="metaLine"></p>
     </div>
     <div class="hbtns">
@@ -969,12 +971,15 @@ function focusInfo(d){
   var groups=GROUPS.filter(function(g){return pins.indexOf(g.name)>=0}).map(function(g){
     var ss=S.filter(function(x){return g.re.test(x.name+" "+x.sub+" "+x.code)});
     ss.forEach(function(x){if(x.lastp&&x.lastp.date>last)last=x.lastp.date});return{g:g,ss:ss}});
+  var all=GROUPS.every(function(g){return pins.indexOf(g.name)>=0});
+  if(all){var rest=S.filter(function(x){return gidx(x)<0});if(rest.length)groups.push({g:{name:"其他檢驗"},ss:rest})} /* V1.4.5 全選時，未歸類的檢驗也全部列出 */
   if(!last)S.forEach(function(x){if(x.lastp&&x.lastp.date>last)last=x.lastp.date});
-  return{p:p,pins:pins,groups:groups,last:last,next:last?addMonths(last,p.months||3):""};
+  return{p:p,pins:pins,all:all,groups:groups,last:last,next:last?addMonths(last,p.months||3):""};
 }
 function renderFocus(d){
   var F=focusInfo(d),p=F.p,h="";
   h+='<div class="card"><h2>'+esc(p.name)+' 的重點項目</h2><p class="sub">勾選要放在這一頁追蹤的項目（每個人可以不同）。</p><div class="chips" id="pins">'+
+    '<label class="pinall"><input type="checkbox" data-pinall="1"'+(F.all?" checked":"")+'> 全選</label>'+
     GROUPS.map(function(g){return'<label><input type="checkbox" data-pin="'+esc(g.name)+'"'+(F.pins.indexOf(g.name)>=0?" checked":"")+'> '+esc(g.name)+'</label>'}).join("")+'</div></div>';
   if(F.next){var left=daysBetween(today(),F.next),due=left<=14;
     h+='<div class="card remind'+(due?" due":"")+'"><div><div class="sub">上次檢驗 '+esc(fmtD(F.last))+'，建議下次回診抽血</div><div class="big">'+esc(fmtD(F.next))+'</div><div class="sub">'+(left>=0?"還有 "+left+" 天":"已超過 "+(-left)+" 天")+'</div></div>'+
@@ -991,7 +996,8 @@ function renderFocus(d){
   $("v-focus").innerHTML=h;
 }
 $("v-focus").addEventListener("change",function(ev){var t=ev.target,p=person();
-  if(t.dataset.pin){var n=t.dataset.pin,i=p.pins.indexOf(n);if(t.checked&&i<0)p.pins.push(n);if(!t.checked&&i>=0)p.pins.splice(i,1);if(state.sample&&t.checked&&p.pins.indexOf("甲狀腺")<0&&false){}saveAll();renderFocus(state.data)}
+  if(t.dataset.pinall){p.pins=t.checked?GROUPS.map(function(g){return g.name}):[];saveAll();renderFocus(state.data)}
+  else if(t.dataset.pin){var n=t.dataset.pin,i=p.pins.indexOf(n);if(t.checked&&i<0)p.pins.push(n);if(!t.checked&&i>=0)p.pins.splice(i,1);if(state.sample&&t.checked&&p.pins.indexOf("甲狀腺")<0&&false){}saveAll();renderFocus(state.data)}
   else if(t.id==="months"){p.months=+t.value;saveAll();renderFocus(state.data)}});
 $("v-focus").addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;var p=person();
   if(b.id==="btnDose"){var dt=$("dDate").value.replace(/-/g,""),n=$("dName").value.trim(),ds=$("dDose").value.trim();
@@ -1554,7 +1560,7 @@ function ioAuto(){var empty=!!state.sample,pref=null;try{pref=localStorage.getIt
   if(empty)ioSet(true,false);else if(ioFirst)ioSet(pref==="1",false);ioFirst=false}
 document.addEventListener("dragenter",function(ev){if(ev.dataTransfer&&[].indexOf.call(ev.dataTransfer.types||[],"Files")>=0&&$("drop").hidden)ioSet(true,false)});
 /* ---------- 自動更新：資料夾裡的程式換新版時，開著的頁面自己重新載入，不用重新開啟 ---------- */
-var APP_VER="1.4.4";
+var APP_VER="1.4.5";
 function verCheck(){
   if(document.hidden)return;
   var old=document.getElementById("verProbe");if(old)old.remove();
