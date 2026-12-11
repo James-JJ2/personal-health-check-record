@@ -408,6 +408,11 @@ header #btnIO.on{background:#fff;color:#0f6e73;border-color:#fff}
 .drop[hidden]{display:none!important}
 /* V1.4.4 曲線卡片上方色線改細 */
 .labs .lab{border-top-width:2px!important}
+/* V1.4.5 檢驗趨勢：快速選取併入同一列、曲線依分類分組 */
+.qs-lbl{align-self:center;margin-left:10px;padding-left:12px;border-left:1px solid var(--line)}
+.lab-grp+.lab-grp{margin-top:18px;padding-top:14px;border-top:1px dashed var(--line)}
+.lab-grp h3{margin:0 0 10px;font-size:16px;font-weight:700;color:var(--gc,var(--ink));border-left:4px solid var(--gc,var(--line));padding-left:8px}
+.lab-grp h3 span{font-weight:400;color:var(--muted);font-size:14px}
 /* V1.4.5 重點項目「全選」 */
 .chips label.pinall{font-weight:700;border-color:var(--vc);color:var(--vc)}
 </style>
@@ -454,7 +459,7 @@ header #btnIO.on{background:#fff;color:#0f6e73;border-color:#fff}
 <div class="wrap">
   <header>
     <div>
-      <h1>健康記錄機器人<span class="ver" title="2026-12-11：重點項目加入全選">V1.4.5</span><span class="sample" id="sampleTag">尚無資料</span></h1>
+      <h1>健康記錄機器人<span class="ver" title="2026-12-11：重點項目加入全選；檢驗趨勢曲線依分類分組">V1.4.5</span><span class="sample" id="sampleTag">尚無資料</span></h1>
       <p class="sub" id="metaLine"></p>
     </div>
     <div class="hbtns">
@@ -884,7 +889,7 @@ function renderLabs(d){
       '<td class="num">'+s.pts.length+'</td><td class="num"><strong>'+esc(p.raw)+'</strong></td><td>'+pill(p.f)+'</td><td>'+esc(refText(p.ref))+'</td>'+
       '<td class="num">'+(vs.length?avgOf(vs):"")+'</td><td class="num">'+(vs.length?Math.min.apply(null,vs):"")+'</td><td class="num">'+(vs.length?Math.max.apply(null,vs):"")+'</td><td>'+esc(fmtD(p.date))+'</td></tr>'+
       '<tr class="detail" id="ldet'+i+'" hidden><td></td><td></td><td colspan="10"><div class="scroll"><table><thead><tr><th>檢驗日期</th><th class="num">結果</th><th>判讀</th><th>參考值</th><th>院所</th></tr></thead><tbody>'+det+'</tbody></table></div></td></tr>'}).join("");
-  $("v-labs").innerHTML=statBlocks(S)+'<div class="card"><h2>檢驗項目列表</h2><div class="tools"><button type="button" id="selAll">全選</button><button type="button" id="selNone">取消全選</button><button type="button" id="expAll">全部展開</button><button type="button" id="expNone">全部收合</button></div><div class="tools"><span class="sub" style="align-self:center">快速選取：</span>'+GROUPS.map(function(g,i){var n=S.filter(function(x){return g.re.test(x.name+" "+x.sub+" "+x.code)}).length;return n?'<button type="button" class="grp g'+i+'" data-g="'+i+'">'+esc(g.name)+'（'+n+'）</button>':""}).join("")+'</div>'+
+  $("v-labs").innerHTML=statBlocks(S)+'<div class="card"><h2>檢驗項目列表</h2><div class="tools"><button type="button" id="selAll">全選</button><button type="button" id="selNone">取消全選</button><button type="button" id="expAll">全部展開</button><button type="button" id="expNone">全部收合</button><span class="sub qs-lbl">快速選取：</span>'+GROUPS.map(function(g,i){var n=S.filter(function(x){return g.re.test(x.name+" "+x.sub+" "+x.code)}).length;return n?'<button type="button" class="grp g'+i+'" data-g="'+i+'">'+esc(g.name)+'（'+n+'）</button>':""}).join("")+'</div>'+
     '<div id="labSel" class="view lab-top"></div>'+'<p class="sub">勾選最前面的方框可複選，曲線與統計表會出現在上方。按「＋」展開該項目每一次的數值。</p>'+
     tbl([["選取"],["展開"],["項目"],["代碼"],["次數",1],["最近結果",1],["判讀"],["參考值"],["平均",1],["最低",1],["最高",1],["最近日期"]],rows)+'</div>'+noResultCard(d);
   renderSel();
@@ -892,11 +897,15 @@ function renderLabs(d){
 function renderSel(){
   var S=selKeys(state.series||[]),box=$("labSel");if(!box)return;
   if(!S.length){box.innerHTML='<div class="card"><h2>已選項目的曲線與統計</h2><p class="sub">還沒有選取項目。在上方列表勾選一個或多個檢驗項目。</p></div>';return}
-  var charts=S.map(function(s){
+  var card=function(s){
     var lp=s.lastp,bad=lp.f==="hi"||lp.f==="lo";
     return'<div class="lab '+gcls(s)+(bad?" flag":"")+'"><div class="top"><div class="name">'+esc(s.name)+'</div><div class="latest">'+esc(lp.raw)+'</div></div>'+
       '<div class="meta"><span>'+esc(s.code)+'</span>'+pill(lp.f)+(lp.ref?'<span>參考值 '+esc(refText(lp.ref))+'</span>':"")+'<span>最近 '+esc(fmtD(lp.date))+'</span></div>'+
-      (s.num.length>=2?spark(s):'<p class="sub">數值少於兩次或為文字結果，無法畫曲線。</p>')+'</div>'}).join("");
+      (s.num.length>=2?spark(s):'<p class="sub">數值少於兩次或為文字結果，無法畫曲線。</p>')+'</div>'};
+  /* V1.4.5 曲線依檢驗分類分組排列，各組有標題並隔開 */
+  var bins={};S.forEach(function(s){var g=gidx(s);(bins[g]=bins[g]||[]).push(s)});
+  var charts=GROUPS.map(function(g,i){return i}).concat([-1]).filter(function(i){return bins[i]}).map(function(i){
+    return'<div class="lab-grp"><h3 class="'+(i<0?"gx":"g"+i)+'">'+esc(i<0?"其他檢驗":GROUPS[i].name)+'<span>（'+bins[i].length+'）</span></h3><div class="labs">'+bins[i].map(card).join("")+'</div></div>'}).join("");
   var st=S.map(function(s){var n=s.num,vs=n.map(function(q){return q.v}),f=n[0],l=n[n.length-1],out=s.pts.filter(function(q){return q.f==="hi"||q.f==="lo"}).length;
     var ch=n.length>=2?+(l.v-f.v).toFixed(3):"";
     return'<tr><td><strong>'+esc(s.name)+'</strong></td><td class="mini-td">'+mini(s)+'</td><td class="num">'+s.pts.length+'</td><td class="num">'+(vs.length?avgOf(vs):"")+'</td><td class="num">'+(vs.length?Math.min.apply(null,vs):"")+'</td><td class="num">'+(vs.length?Math.max.apply(null,vs):"")+'</td>'+
@@ -907,7 +916,7 @@ function renderSel(){
       return'<td class="num'+(q.some(function(x){return x.f==="hi"||x.f==="lo"})?" out":"")+'">'+q.map(function(x){return esc(x.raw)}).join(" / ")+'</td>'}).join("")+'</tr>'}).join("");
   var thyOn=S.some(function(x){return GROUPS[0].re.test(x.name+" "+x.sub+" "+x.code)}),im=thyOn?(state.data.imaging||[]).filter(function(x){return /甲狀腺|thyroid/i.test(x.name+x.text)}):[];
   var imh=im.length?'<div class="card"><h2>甲狀腺相關影像報告</h2>'+im.slice().reverse().map(function(x){return'<p><strong>'+esc(fmtD(x.date))+'　'+esc(x.inst)+'</strong><br>'+esc(x.name)+'</p><pre>'+esc(x.text)+'</pre>'}).join("<hr>")+'</div>':"";
-  box.innerHTML='<div class="card"><h2>已選 '+S.length+' 項的曲線</h2><div class="labs">'+charts+'</div><p class="sub" style="margin-top:8px">淺色帶是最近一次的參考值範圍；紅點表示當次超出參考值。<span style="color:var(--good);font-weight:700">↘ 綠色箭頭</span>表示比前一次變好，<span style="color:var(--up);font-weight:700">↗ 橘色箭頭</span>表示比前一次變差（高密度膽固醇、eGFR 這類越高越好的項目，上升才是綠色）。「＜0.005」這類結果以數字部分繪圖。</p></div>'+
+  box.innerHTML='<div class="card"><h2>已選 '+S.length+' 項的曲線</h2>'+charts+'<p class="sub" style="margin-top:8px">淺色帶是最近一次的參考值範圍；紅點表示當次超出參考值。<span style="color:var(--good);font-weight:700">↘ 綠色箭頭</span>表示比前一次變好，<span style="color:var(--up);font-weight:700">↗ 橘色箭頭</span>表示比前一次變差（高密度膽固醇、eGFR 這類越高越好的項目，上升才是綠色）。「＜0.005」這類結果以數字部分繪圖。</p></div>'+
     '<div class="card"><h2>統計表</h2>'+tbl([["項目"],["趨勢"],["次數",1],["平均",1],["最低",1],["最高",1],["第一次",1],["最近一次",1],["首末變化",1],["超出參考值次數",1],["參考值"],["最近日期"]],st)+'</div>'+
     '<div class="card"><h2>逐次數值對照表</h2><p class="sub">每一列是一個檢驗日期，紅字表示超出參考值。</p>'+tbl([["檢驗日期"]].concat(S.map(function(s){return[s.name,1]})),pv)+'</div>'+imh;
 }
