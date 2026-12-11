@@ -414,8 +414,15 @@ header #btnIO.on{background:#fff;color:#0f6e73;border-color:#fff}
 #v-meds table.rx-t{width:100%;table-layout:fixed}
 #v-meds .rx-t td.rx-name{white-space:normal;overflow-wrap:anywhere}
 #v-meds .rx-head{position:sticky;top:var(--stk,0px);z-index:4;display:grid;grid-template-columns:1fr 1fr;gap:0 28px;background:var(--surface);padding-bottom:2px}
-#v-meds .rx-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 28px;align-items:start}
-@media (max-width:1000px){#v-meds .rx-head,#v-meds .rx-grid{grid-template-columns:1fr}#v-meds .rx-head .rx-t+.rx-t{display:none}}
+#v-meds .rx-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;align-items:start}
+#v-meds .rx-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+@media (max-width:1000px){#v-meds .rx-head{grid-template-columns:1fr}#v-meds .rx-head .rx-t+.rx-t{display:none}#v-meds .rx-grid{display:flex;flex-direction:column;gap:12px}#v-meds .rx-col{display:contents}}
+/* V1.4.7 日份、總量兩欄淺色底區分（含表頭） */
+#v-meds{--rx-days:color-mix(in srgb,#4a8fd6 9%,var(--surface));--rx-days-h:color-mix(in srgb,#4a8fd6 18%,var(--surface));--rx-qty:color-mix(in srgb,#3aa76d 9%,var(--surface));--rx-qty-h:color-mix(in srgb,#3aa76d 18%,var(--surface))}
+#v-meds table tr:not(.rx-sep)>td:nth-child(2){background:var(--rx-days)}
+#v-meds table tr:not(.rx-sep)>td:nth-child(3){background:var(--rx-qty)}
+#v-meds table th:nth-child(2){background:var(--rx-days-h)}
+#v-meds table th:nth-child(3){background:var(--rx-qty-h)}
 #v-meds .rx-dx,#v-meds .rx-n{color:var(--muted);font-size:.92em}
 /* V1.4.5 檢驗趨勢：快速選取併入同一列、曲線依分類分組 */
 .qs-lbl{align-self:center;margin-left:10px;padding-left:12px;border-left:1px solid var(--line)}
@@ -466,7 +473,7 @@ header #btnIO.on{background:#fff;color:#0f6e73;border-color:#fff}
 <div class="wrap">
   <header>
     <div>
-      <h1>健康記錄機器人<span class="ver" title="2026-12-11：用藥頁每次拿藥左右兩欄、表頭固定、代碼移到最後">V1.4.6</span><span class="sample" id="sampleTag">尚無資料</span></h1>
+      <h1>健康記錄機器人<span class="ver" title="2026-12-11：用藥頁日份／總量淺色底、兩欄各自堆疊不留空白">V1.4.7</span><span class="sample" id="sampleTag">尚無資料</span></h1>
       <p class="sub" id="metaLine"></p>
     </div>
     <div class="hbtns">
@@ -954,10 +961,13 @@ function renderMeds(d){
   /* V1.4.6 寬螢幕左右兩欄並排；表頭固定在最上方；欄位順序：藥品名稱、日份、總量、代碼 */
   var cg='<colgroup><col><col style="width:4.2em"><col style="width:4.8em"><col style="width:8.6em"></colgroup>';
   var hd='<table class="rx-t">'+cg+'<thead><tr><th>藥品名稱</th><th class="num">日份</th><th class="num">總量</th><th>代碼</th></tr></thead></table>';
-  var trips_h=tl.map(function(t){return'<table class="rx-t">'+cg+'<tbody><tr class="rx-sep"><td colspan="4"><strong>'+esc(fmtD(t.date))+'</strong>　'+esc(t.inst)+(t.dx.length?'<span class="rx-dx">　'+esc(t.dx.join("、"))+'</span>':"")+'<span class="rx-n">　共 '+t.items.length+' 種</span></td></tr>'+
-    t.items.map(function(x){return'<tr><td class="rx-name">'+esc(x.name)+'</td>'+tdn(x.days)+tdn(x.qty)+'<td>'+esc(x.code)+'</td></tr>'}).join("")+'</tbody></table>'}).join("");
+  var trips_h=tl.map(function(t,i){return'<table class="rx-t" style="order:'+i+'">'+cg+'<tbody><tr class="rx-sep"><td colspan="4"><strong>'+esc(fmtD(t.date))+'</strong>　'+esc(t.inst)+(t.dx.length?'<span class="rx-dx">　'+esc(t.dx.join("、"))+'</span>':"")+'<span class="rx-n">　共 '+t.items.length+' 種</span></td></tr>'+
+    t.items.map(function(x){return'<tr><td class="rx-name">'+esc(x.name)+'</td>'+tdn(x.days)+tdn(x.qty)+'<td>'+esc(x.code)+'</td></tr>'}).join("")+'</tbody></table>'});
+  /* V1.4.7 兩欄各自往上堆疊：每組放進目前比較短的那一欄，避免空白；窄螢幕用 order 排回時間順序 */
+  var colH=[0,0],colS=["",""];trips_h.forEach(function(h,i){var c=colH[0]<=colH[1]?0:1;colS[c]+=h;colH[c]+=tl[i].items.length+1.6});
+  var cols='<div class="rx-col">'+colS[0]+'</div><div class="rx-col">'+colS[1]+'</div>';
   var rxCard='<div class="card"><h2>每次拿藥明細</h2><p class="sub">依拿藥日期分段，最新的在最上面（寬螢幕左右兩欄，依序由左到右排）。共 '+tl.length+' 次。</p>'+
-    (tl.length?'<div class="rx-head">'+hd+hd+'</div><div class="rx-grid">'+trips_h+'</div>':'<p class="sub">沒有用藥紀錄。</p>')+'</div>';
+    (tl.length?'<div class="rx-head">'+hd+hd+'</div><div class="rx-grid">'+cols+'</div>':'<p class="sub">沒有用藥紀錄。</p>')+'</div>';
   setTimeout(rxStick,0);
   $("v-meds").innerHTML=rxCard+'<div class="card"><h2>藥品彙總</h2>'+(M.length?tbl([["藥品名稱"],["累計日份",1],["總量",1],["開立次數",1],["首次"],["最近"],["代碼"]],M.map(function(m){
     return'<tr><td><div class="rx-nm">'+esc(m.name)+'</div></td>'+tdn(m.days)+tdn(m.qty)+tdn(m.n)+'<td>'+esc(fmtD(m.first))+'</td><td>'+esc(fmtD(m.last))+'</td><td>'+esc(m.code)+'</td></tr>'}).join("")):'<p class="sub">沒有用藥紀錄。</p>')+'</div>';
@@ -1542,7 +1552,7 @@ function ioAuto(){var empty=!!state.sample,pref=null;try{pref=localStorage.getIt
   if(empty)ioSet(true,false);else if(ioFirst)ioSet(pref==="1",false);ioFirst=false}
 document.addEventListener("dragenter",function(ev){if(ev.dataTransfer&&[].indexOf.call(ev.dataTransfer.types||[],"Files")>=0&&$("drop").hidden)ioSet(true,false)});
 /* ---------- 自動更新：資料夾裡的程式換新版時，開著的頁面自己重新載入，不用重新開啟 ---------- */
-var APP_VER="1.4.6";
+var APP_VER="1.4.7";
 function verCheck(){
   if(document.hidden)return;
   var old=document.getElementById("verProbe");if(old)old.remove();
