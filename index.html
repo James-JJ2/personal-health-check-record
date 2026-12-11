@@ -404,6 +404,12 @@ header #btnIO.on{background:#fff;color:#0f6e73;border-color:#fff}
 .drop[hidden]{display:none!important}
 /* V1.4.4 曲線卡片上方色線改細 */
 .labs .lab{border-top-width:2px!important}
+/* V1.4.5 用藥頁：表格依內容寬度、日期不斷行、每次拿藥分隔列 */
+#v-meds table{width:auto}
+#v-meds td{white-space:nowrap}
+#v-meds td:first-child{white-space:normal;min-width:14em;max-width:28em}
+#v-meds tr.rx-sep td{background:color-mix(in srgb,var(--vc,var(--c2)) 12%,var(--surface));border-top:10px solid var(--surface);white-space:normal;max-width:none;color:var(--ink)}
+#v-meds .rx-dx,#v-meds .rx-n{color:var(--muted);font-size:.92em}
 /* V1.4.5 檢驗趨勢：快速選取併入同一列、曲線依分類分組 */
 .qs-lbl{align-self:center;margin-left:10px;padding-left:12px;border-left:1px solid var(--line)}
 .lab-grp+.lab-grp{margin-top:18px;padding-top:14px;border-top:1px dashed var(--line)}
@@ -453,7 +459,7 @@ header #btnIO.on{background:#fff;color:#0f6e73;border-color:#fff}
 <div class="wrap">
   <header>
     <div>
-      <h1>健康記錄機器人<span class="ver" title="2026-12-11：移除重點頁；檢驗趨勢曲線依分類分組">V1.4.5</span><span class="sample" id="sampleTag">尚無資料</span></h1>
+      <h1>健康記錄機器人<span class="ver" title="2026-12-11：移除重點頁；檢驗趨勢曲線依分類分組；用藥頁依每次拿藥分段">V1.4.5</span><span class="sample" id="sampleTag">尚無資料</span></h1>
       <p class="sub" id="metaLine"></p>
     </div>
     <div class="hbtns">
@@ -928,7 +934,15 @@ function renderVisits(d){
 }
 function renderMeds(d){
   var M=medStats(d);
-  $("v-meds").innerHTML='<div class="card"><h2>藥品彙總（有給藥日份的項目）</h2>'+(M.length?tbl([["藥品名稱"],["代碼"],["開立次數",1],["總量",1],["累計日份",1],["首次"],["最近"]],M.map(function(m){
+  /* V1.4.5 每次拿藥分段：同一天、同院所拿的藥放一組，組前一列寫拿藥日期 */
+  var trips={};d.visits.forEach(function(v){var its=v.items.filter(function(x){return x.days>0});if(!its.length)return;
+    var dt=v.rx||v.date,k=dt+"|"+v.inst;(trips[k]=trips[k]||{date:dt,inst:v.inst,dx:[],items:[]});
+    if(v.dxName&&trips[k].dx.indexOf(v.dxName)<0)trips[k].dx.push(v.dxName);trips[k].items=trips[k].items.concat(its)});
+  var tl=Object.keys(trips).map(function(k){return trips[k]}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0});
+  var trows=tl.map(function(t){return'<tr class="rx-sep"><td colspan="4"><strong>'+esc(fmtD(t.date))+'</strong>　'+esc(t.inst)+(t.dx.length?'<span class="rx-dx">　'+esc(t.dx.join("、"))+'</span>':"")+'<span class="rx-n">　共 '+t.items.length+' 種</span></td></tr>'+
+    t.items.map(function(x){return'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.code)+'</td>'+tdn(x.qty)+tdn(x.days)+'</tr>'}).join("")}).join("");
+  var rxCard='<div class="card"><h2>每次拿藥明細</h2><p class="sub">依拿藥日期分段，最新的在最上面。共 '+tl.length+' 次。</p>'+(tl.length?tbl([["藥品名稱"],["代碼"],["總量",1],["日份",1]],trows):'<p class="sub">沒有用藥紀錄。</p>')+'</div>';
+  $("v-meds").innerHTML=rxCard+'<div class="card"><h2>藥品彙總（有給藥日份的項目）</h2>'+(M.length?tbl([["藥品名稱"],["代碼"],["開立次數",1],["總量",1],["累計日份",1],["首次"],["最近"]],M.map(function(m){
     return'<tr><td>'+esc(m.name)+'</td><td>'+esc(m.code)+'</td>'+tdn(m.n)+tdn(m.qty)+tdn(m.days)+'<td>'+esc(fmtD(m.first))+'</td><td>'+esc(fmtD(m.last))+'</td></tr>'}).join("")):'<p class="sub">沒有用藥紀錄。</p>')+'</div>';
   var ds=(person().doses||[]).slice().sort(function(a,b){return a.date<b.date?1:-1});
   if(ds.length)$("v-meds").innerHTML+='<div class="card"><h2>自行記錄的用藥劑量</h2><p class="sub">這是以前在「重點」頁自己記下的劑量，資料保留在這裡供查看。</p>'+
