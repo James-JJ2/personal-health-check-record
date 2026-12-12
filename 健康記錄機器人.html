@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>健康記錄機器人</title>
+<title>健康 AI 記錄</title>
 <meta name="theme-color" content="#0f6e73">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -491,7 +491,7 @@ body.li-open{overflow:hidden}
 <div class="lock" id="lock">
   <form class="lock-card" id="lockForm" autocomplete="off">
     <svg class="lock-ic" viewBox="0 0 48 48" width="52" height="52" aria-hidden="true"><rect x="9" y="21" width="30" height="21" rx="5" fill="#2f7fd6"/><path d="M15 21v-6a9 9 0 0 1 18 0v6" fill="none" stroke="#0f6e73" stroke-width="4.5" stroke-linecap="round"/><circle cx="24" cy="31" r="3.2" fill="#fff"/><rect x="22.6" y="32" width="2.8" height="5.5" rx="1.4" fill="#fff"/></svg>
-    <h2>健康記錄機器人</h2>
+    <h2>健康 AI 記錄</h2>
     <p class="sub">請輸入使用者密碼</p>
     <input type="password" id="lockPw" aria-label="使用者密碼" autocomplete="current-password">
     <label class="show" for="lockShow"><input type="checkbox" id="lockShow"> 顯示密碼</label>
@@ -549,7 +549,7 @@ body.li-open{overflow:hidden}
 <div class="wrap">
   <header>
     <div>
-      <h1>健康記錄機器人<span class="ver" title="2026-12-12：解說改成大視窗，左邊大圖、右邊解說、下方問 AI，右上角關閉此頁">V1.4.12</span><span class="sample" id="sampleTag">尚無資料</span></h1>
+      <h1>健康 AI 記錄<span class="ver" title="2026-12-12：改名為「健康 AI 記錄」">V1.4.13</span><span class="sample" id="sampleTag">尚無資料</span></h1>
       <p class="sub" id="metaLine"></p>
     </div>
     <div class="hbtns">
@@ -1671,7 +1671,7 @@ $("btnKeep").addEventListener("click",function(){ /* 像 Enter 一樣直接儲�
 $("btnBackup").addEventListener("click",function(){downloadBlob("健康記錄備份_"+today()+".json",new Blob([JSON.stringify(store,null,1)],{type:"application/json"}))});
 $("btnRestore").addEventListener("click",function(){$("restoreFile").click()});
 $("restoreFile").addEventListener("change",function(){var f=this.files&&this.files[0];this.value="";if(!f)return;
-  f.text().then(function(t){var s=fixStore(JSON.parse(t));if(!s)throw new Error("不是健康記錄機器人的備份檔");
+  f.text().then(function(t){var s=fixStore(JSON.parse(t));if(!s)throw new Error("不是健康 AI 記錄（健康記錄機器人）的備份檔");
     if(!confirm("讀取備份會用備份裡的資料取代目前所有成員的資料（"+s.people.map(function(p){return p.name}).join("、")+"）。確定？"))return;
     store=s;saveAll();afterStoreChange();say("已讀取備份。")}).catch(function(e){say("讀取備份失敗："+e.message,true)})});
 
@@ -1938,7 +1938,7 @@ function ioAuto(){var empty=!!state.sample,pref=null;try{pref=localStorage.getIt
   if(empty)ioSet(true,false);else if(ioFirst)ioSet(pref==="1",false);ioFirst=false}
 document.addEventListener("dragenter",function(ev){if(ev.dataTransfer&&[].indexOf.call(ev.dataTransfer.types||[],"Files")>=0&&$("drop").hidden)ioSet(true,false)});
 /* ---------- 自動更新：資料夾裡的程式換新版時，開著的頁面自己重新載入，不用重新開啟 ---------- */
-var APP_VER="1.4.12";
+var APP_VER="1.4.13";
 function verCheck(){
   if(document.hidden)return;
   var old=document.getElementById("verProbe");if(old)old.remove();

@@ -1,6 +1,6 @@
 {
-  "name": "健康記錄機器人",
-  "short_name": "健康記錄",
+  "name": "健康 AI 記錄",
+  "short_name": "健康AI記錄",
   "description": "整理健康存摺、拍照匯入檢驗報告、追蹤重點指標。資料只存在自己的電腦。",
   "lang": "zh-Hant",
   "start_url": "./",
