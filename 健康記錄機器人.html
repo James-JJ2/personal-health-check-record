@@ -394,10 +394,15 @@ header select,header #btnPerson{min-height:34px}
 /* V1.4.3 最近一次結果分類：縮小放到分頁列右邊 */
 nav .statbar{margin-left:auto;display:flex;gap:6px;align-items:center;flex:none}
 nav .statbar[hidden]{display:none}
+nav .ovbar{margin-left:auto;display:flex;gap:6px;align-items:stretch;flex:none;flex-wrap:wrap}
+nav .ovbar[hidden]{display:none}
+nav .ovbar .ot{display:flex;flex-direction:column;justify-content:center;gap:1px;padding:4px 12px;border-radius:10px;min-height:40px;background:color-mix(in srgb,var(--tc) 13%,var(--surface));border-left:4px solid var(--tc);cursor:default}
+nav .ovbar .otk{font-size:11px;font-weight:700;color:color-mix(in srgb,var(--tc) 70%,var(--ink));line-height:1.2}
+nav .ovbar .otv{font-size:16px;font-weight:700;color:var(--tc);font-variant-numeric:tabular-nums;line-height:1.2;white-space:nowrap}
 button.stat.mini{flex-direction:row;align-items:baseline;gap:5px;padding:5px 12px;border-radius:99px;min-height:34px;box-shadow:none}
 button.stat.mini .sn{font-size:16px!important;line-height:1}
 button.stat.mini .sl{font-size:13px}
-@media (max-width:900px){nav{flex-wrap:wrap}nav .statbar{margin-left:0;flex-basis:100%}nav .statbar button{flex:1 1 0;justify-content:center}}
+@media (max-width:900px){nav{flex-wrap:wrap}nav .ovbar{margin-left:0;flex-basis:100%}nav .ovbar .ot{flex:1 1 0}nav .statbar{margin-left:0;flex-basis:100%}nav .statbar button{flex:1 1 0;justify-content:center}}
 /* V1.4.3 資料輸入收合按鈕 */
 header #btnIO{min-height:34px;padding:4px 14px;font-size:14px;border-radius:99px;font-weight:700}
 header #btnIO.on{background:#fff;color:#0f6e73;border-color:#fff}
@@ -549,7 +554,7 @@ body.li-open{overflow:hidden}
 <div class="wrap">
   <header>
     <div>
-      <h1>健康 AI 記錄<span class="ver" title="2026-12-12：改名為「健康 AI 記錄」">V1.4.13</span><span class="sample" id="sampleTag">尚無資料</span></h1>
+      <h1>健康 AI 記錄<span class="ver" title="2026-12-12：總覽四個統計縮成小框，放在分頁標籤同一排">V1.4.14</span><span class="sample" id="sampleTag">尚無資料</span></h1>
       <p class="sub" id="metaLine"></p>
     </div>
     <div class="hbtns">
@@ -588,6 +593,7 @@ body.li-open{overflow:hidden}
     <button role="tab" type="button" data-v="dental" aria-selected="false">牙科</button>
     <button role="tab" type="button" data-v="other" aria-selected="false">疫苗與影像</button>
     <span class="statbar" id="statBar" hidden></span>
+    <span class="ovbar" id="ovBar" hidden></span>
   </nav>
 
   <section class="view" id="v-overview"></section>
@@ -907,11 +913,10 @@ function tbl(head,rows){return'<div class="scroll"><table><thead><tr>'+head.map(
 var tdn=function(n){return'<td class="num">'+nf(n)+'</td>'};
 function renderOverview(d){
   var s=stats(d),tc=0,tp=0;s.years.forEach(function(y){tc+=y.vc+y.dc;tp+=y.vp+y.dp});
-  var h='<div class="tiles">'+
-    '<div class="tile"><div class="k">就醫次數（日期＋院所）</div><div class="v">'+nf(s.trips)+'</div><div class="n">'+esc(fmtD(s.from))+' 至 '+esc(fmtD(s.to))+'</div></div>'+
-    '<div class="tile"><div class="k">部分負擔合計</div><div class="v">'+nf(tc)+' 元</div><div class="n">門診＋牙科</div></div>'+
-    '<div class="tile"><div class="k">健保點數合計</div><div class="v">'+nf(tp)+'</div><div class="n">'+nf(d.visits.length)+' 筆門診、'+nf(d.dental.length)+' 筆牙科紀錄</div></div>'+
-    '<div class="tile"><div class="k">檢驗結果</div><div class="v">'+nf(d.labs.length)+' 筆</div><div class="n">'+nf(d.vacc.length)+' 筆疫苗、'+nf(d.imaging.length)+' 筆影像報告</div></div></div>';
+  /* V1.4.14 總覽的四個統計改成小框，放在分頁標籤同一排右邊，說明文字放在滑鼠提示 */
+  var ot=function(c,k,v,n){return'<span class="ot" style="--tc:var(--'+c+')" title="'+esc(k+"："+v+"（"+n+"）")+'"><span class="otk">'+esc(k)+'</span><span class="otv">'+esc(v)+'</span></span>'};
+  var ob=$("ovBar");if(ob)ob.innerHTML=ot("c1","就醫次數",nf(s.trips),fmtD(s.from)+" 至 "+fmtD(s.to))+ot("c2","部分負擔",nf(tc)+" 元","門診＋牙科")+ot("c6","健保點數",nf(tp),nf(d.visits.length)+" 筆門診、"+nf(d.dental.length)+" 筆牙科紀錄")+ot("c3","檢驗結果",nf(d.labs.length)+" 筆",nf(d.vacc.length)+" 筆疫苗、"+nf(d.imaging.length)+" 筆影像報告");
+  statBarShow();var h="";
   var rows="",t={vn:0,vc:0,vp:0,dn:0,dc:0,dp:0};
   s.years.forEach(function(y){for(var k in t)t[k]+=y[k];rows+='<tr><td>'+esc(y.y)+'</td>'+tdn(y.vn)+tdn(y.vc)+tdn(y.vp)+tdn(y.dn)+tdn(y.dc)+tdn(y.dp)+tdn(y.vc+y.dc)+tdn(y.vp+y.dp)+'</tr>'});
   rows+='<tr class="total"><td>合計</td>'+tdn(t.vn)+tdn(t.vc)+tdn(t.vp)+tdn(t.dn)+tdn(t.dc)+tdn(t.dp)+tdn(t.vc+t.dc)+tdn(t.vp+t.dp)+'</tr>';
@@ -1237,7 +1242,8 @@ function gtag(s){var i=gidx(s);return i<0?"":'<span class="gtag g'+i+'">'+esc(GR
 function statBlocks(S){var c={hi:0,lo:0,ok:0,"":0};S.forEach(function(x){c[x.lastp.f||""]++});
   var bar=$("statBar");if(bar)bar.innerHTML=[["hi","偏高","var(--crit)"],["lo","偏低","var(--c6)"],["ok","範圍內","var(--good)"],["","無參考值","#6b7f82"]].map(function(r){return'<button type="button" class="stat mini" data-f="'+r[0]+'" style="--sc:'+r[2]+'" title="最近一次結果：'+r[1]+'。點一下選取這一類，下方畫出曲線"><span class="sn">'+c[r[0]]+'</span><span class="sl">'+r[1]+'</span></button>'}).join("");
   statBarShow();return""}
-function statBarShow(){var bar=$("statBar"),t=document.querySelector('#tabs [data-v="labs"]');if(bar)bar.hidden=!(t&&t.getAttribute("aria-selected")==="true"&&bar.innerHTML)}
+function statBarShow(){var bar=$("statBar"),t=document.querySelector('#tabs [data-v="labs"]');if(bar)bar.hidden=!(t&&t.getAttribute("aria-selected")==="true"&&bar.innerHTML);
+  var ob=$("ovBar"),o=document.querySelector('#tabs [data-v="overview"]');if(ob)ob.hidden=!(o&&o.getAttribute("aria-selected")==="true"&&ob.innerHTML)}
 function mini(s){
   var P=s.num,W=110,H=30,pd=4,bad=function(p){return p.f==="hi"||p.f==="lo"};
   if(!P.length)return'<span class="sub">—</span>';
@@ -1938,7 +1944,7 @@ function ioAuto(){var empty=!!state.sample,pref=null;try{pref=localStorage.getIt
   if(empty)ioSet(true,false);else if(ioFirst)ioSet(pref==="1",false);ioFirst=false}
 document.addEventListener("dragenter",function(ev){if(ev.dataTransfer&&[].indexOf.call(ev.dataTransfer.types||[],"Files")>=0&&$("drop").hidden)ioSet(true,false)});
 /* ---------- 自動更新：資料夾裡的程式換新版時，開著的頁面自己重新載入，不用重新開啟 ---------- */
-var APP_VER="1.4.13";
+var APP_VER="1.4.14";
 function verCheck(){
   if(document.hidden)return;
   var old=document.getElementById("verProbe");if(old)old.remove();
