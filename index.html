@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>健康記錄機器人</title>
+<title>健康 AI 記錄</title>
 <meta name="theme-color" content="#0f6e73">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -394,10 +394,15 @@ header select,header #btnPerson{min-height:34px}
 /* V1.4.3 最近一次結果分類：縮小放到分頁列右邊 */
 nav .statbar{margin-left:auto;display:flex;gap:6px;align-items:center;flex:none}
 nav .statbar[hidden]{display:none}
+nav .ovbar{margin-left:auto;display:flex;gap:6px;align-items:stretch;flex:none;flex-wrap:wrap}
+nav .ovbar[hidden]{display:none}
+nav .ovbar .ot{display:flex;flex-direction:column;justify-content:center;gap:1px;padding:4px 12px;border-radius:10px;min-height:40px;background:color-mix(in srgb,var(--tc) 13%,var(--surface));border-left:4px solid var(--tc);cursor:default}
+nav .ovbar .otk{font-size:11px;font-weight:700;color:color-mix(in srgb,var(--tc) 70%,var(--ink));line-height:1.2}
+nav .ovbar .otv{font-size:16px;font-weight:700;color:var(--tc);font-variant-numeric:tabular-nums;line-height:1.2;white-space:nowrap}
 button.stat.mini{flex-direction:row;align-items:baseline;gap:5px;padding:5px 12px;border-radius:99px;min-height:34px;box-shadow:none}
 button.stat.mini .sn{font-size:16px!important;line-height:1}
 button.stat.mini .sl{font-size:13px}
-@media (max-width:900px){nav{flex-wrap:wrap}nav .statbar{margin-left:0;flex-basis:100%}nav .statbar button{flex:1 1 0;justify-content:center}}
+@media (max-width:900px){nav{flex-wrap:wrap}nav .ovbar{margin-left:0;flex-basis:100%}nav .ovbar .ot{flex:1 1 0}nav .statbar{margin-left:0;flex-basis:100%}nav .statbar button{flex:1 1 0;justify-content:center}}
 /* V1.4.3 資料輸入收合按鈕 */
 header #btnIO{min-height:34px;padding:4px 14px;font-size:14px;border-radius:99px;font-weight:700}
 header #btnIO.on{background:#fff;color:#0f6e73;border-color:#fff}
@@ -430,13 +435,68 @@ header #btnIO.on{background:#fff;color:#0f6e73;border-color:#fff}
 .lab-grp+.lab-grp{margin-top:18px;padding-top:14px;border-top:1px dashed var(--line)}
 .lab-grp h3{margin:0 0 10px;font-size:16px;font-weight:700;color:var(--gc,var(--ink));border-left:4px solid var(--gc,var(--line));padding-left:8px}
 .lab-grp h3 span{font-weight:400;color:var(--muted);font-size:14px}
+/* V1.4.9 點曲線卡片看中文解說；卡片右上「問 AI」 */
+.labs .lab{cursor:pointer;transition:box-shadow .15s,transform .15s}
+.labs .lab:hover{box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.labs .lab:focus-visible{outline:3px solid var(--gc,var(--accent));outline-offset:2px}
+.lab .top-r{display:flex;align-items:center;gap:8px;flex:none}
+.lab .ask-ai{font:inherit;font-size:12px;font-weight:700;line-height:1;padding:6px 9px;min-height:30px;border-radius:999px;border:1.5px solid var(--gc,var(--accent));background:var(--surface);color:var(--gc,var(--accent));cursor:pointer;white-space:nowrap}
+.lab .ask-ai:hover{background:var(--gc,var(--accent));color:#fff}
+.lab .hint{font-size:11px;color:var(--muted);margin-top:2px}
+body.li-open{overflow:hidden}
+.li[hidden]{display:none}
+.li{position:fixed;inset:0;z-index:45;background:rgba(10,20,22,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.li-card{background:var(--surface);color:var(--ink);border-radius:16px;padding:18px 22px 22px;width:min(max(67vw,640px),100%);max-height:calc(100vh - 32px);overflow:auto;border-top:6px solid var(--c3,#7b5cd6);box-shadow:0 14px 40px rgba(0,0,0,.3)}
+.li-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.li-head h2{margin:0;font-size:20px}
+.li-head .sub{margin:2px 0 0}
+.li-head{position:sticky;top:-18px;z-index:2;background:var(--surface);margin:-18px -22px 0;padding:14px 22px 10px;border-bottom:1px solid var(--line)}
+.li-head button{flex:none;min-height:44px;padding:8px 16px;font-size:16px;font-weight:700;border-radius:10px;background:var(--crit);color:#fff;border:0;cursor:pointer}
+.li-head button:hover{filter:brightness(1.1)}
+.li-cols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;align-items:start;margin-top:12px}
+.li-left .li-mine{margin-top:0}
+.li-chart{border:1px solid var(--line);border-radius:10px;padding:6px;background:var(--bg)}
+.li-chart svg{width:100%;height:auto;display:block}
+.li-tg{display:flex;justify-content:flex-end;margin-top:8px}
+.li-tg button{font:inherit;font-weight:700;min-height:42px;padding:8px 16px;border-radius:10px;border:2px solid var(--c6,#2f7fd6);background:var(--surface);color:var(--c6,#2f7fd6);cursor:pointer}
+.li-tg button.on,.li-tg button:hover{background:var(--c6,#2f7fd6);color:#fff}
+.li-hist[hidden],.li-exp[hidden]{display:none}
+.li-hist h3{margin:0 0 8px;font-size:15px;color:var(--c6,#2f7fd6)}
+.li-hist .scroll{max-height:440px;overflow:auto}.li-hist table{font-size:14px}
+.li-right .li-body h3:first-child{margin-top:0}
+@media (max-width:860px){.li-cols{grid-template-columns:1fr}.li-card{width:100%}}
+.li-mine{margin:12px 0 4px;padding:10px 12px;border-radius:10px;background:var(--accent-soft)}
+.li-v{display:flex;align-items:center;gap:8px;font-size:22px}
+.li-mine .sub{margin:4px 0 0;font-size:13px}
+.li-body h3{margin:14px 0 4px;font-size:15px;color:var(--c6,#2f7fd6)}
+.li-body h3.hi{color:var(--crit)}.li-body h3.lo{color:var(--c6,#2f7fd6)}.li-body h3.tip{color:var(--good)}
+.li-body p{margin:0;line-height:1.7}
+.li-note{font-size:12px;color:var(--muted);margin:14px 0 0;line-height:1.6}
+.li-ask{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);scroll-margin-top:8px}
+.li-ask h3{margin:0 0 8px;font-size:16px;color:var(--c3,#7b5cd6)}
+.li-ask textarea{width:100%;box-sizing:border-box;min-height:76px;font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);resize:vertical}
+.li-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.li-mic{font:inherit;font-weight:700;min-height:44px;padding:8px 16px;border-radius:999px;border:0;background:#d94f7c;color:#fff;cursor:pointer}
+.li-mic.on{background:#b3362d;animation:liPulse 1.2s infinite}
+@keyframes liPulse{50%{box-shadow:0 0 0 6px rgba(217,79,124,.25)}}
+.li-ais{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.li-ais button{font:inherit;font-weight:700;min-height:44px;border-radius:10px;border:0;color:#fff;background:var(--ac);cursor:pointer}
+.li-ais button:hover{filter:brightness(1.08)}
+.li-stat{min-height:1.4em;font-size:13px;color:var(--muted);margin:6px 0 0}
+.li-pick{margin:10px 0 0;padding:10px 12px;border:2px solid var(--c3,#7b5cd6);border-radius:10px;background:color-mix(in srgb,var(--c3,#7b5cd6) 7%,var(--surface))}
+.li-pick[hidden]{display:none}.li-pick p{margin:0 0 8px;font-weight:700}
+.li-pick-b{display:flex;flex-wrap:wrap;gap:8px}.li-pick-b button{font:inherit;font-weight:700;min-height:44px;padding:8px 14px;border-radius:10px;cursor:pointer;border:0}
+.pk-data{background:var(--c3,#7b5cd6);color:#fff;flex:1 1 200px}.pk-blank{background:var(--surface);color:var(--ink);border:2px solid var(--line)!important;flex:1 1 140px}.pk-x{background:transparent;color:var(--muted)}
+.li-prev{margin:4px 0 8px;font-size:13px}.li-prev summary{cursor:pointer;color:var(--c3,#7b5cd6);font-weight:700}
+.li-prev pre{white-space:pre-wrap;max-height:220px;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0 0;font-size:12.5px;line-height:1.6}
+.li-ask label.ck{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}
 </style>
 </head>
 <body>
 <div class="lock" id="lock">
   <form class="lock-card" id="lockForm" autocomplete="off">
     <svg class="lock-ic" viewBox="0 0 48 48" width="52" height="52" aria-hidden="true"><rect x="9" y="21" width="30" height="21" rx="5" fill="#2f7fd6"/><path d="M15 21v-6a9 9 0 0 1 18 0v6" fill="none" stroke="#0f6e73" stroke-width="4.5" stroke-linecap="round"/><circle cx="24" cy="31" r="3.2" fill="#fff"/><rect x="22.6" y="32" width="2.8" height="5.5" rx="1.4" fill="#fff"/></svg>
-    <h2>健康記錄機器人</h2>
+    <h2>健康 AI 記錄</h2>
     <p class="sub">請輸入使用者密碼</p>
     <input type="password" id="lockPw" aria-label="使用者密碼" autocomplete="current-password">
     <label class="show" for="lockShow"><input type="checkbox" id="lockShow"> 顯示密碼</label>
@@ -471,10 +531,30 @@ header #btnIO.on{background:#fff;color:#0f6e73;border-color:#fff}
     <p class="sub">密碼只存在這台裝置的這個瀏覽器，手機和電腦要各自設定。忘記密碼時，清除這個網站的瀏覽資料就會回到預設密碼，但已保留的健康資料也會一起清掉。</p>
   </form>
 </div>
+<div class="li" id="labInfo" hidden role="dialog" aria-modal="true" aria-labelledby="liTitle">
+  <div class="li-card" id="liCard">
+    <div class="li-head"><div><h2 id="liTitle"></h2><p class="sub" id="liSub"></p></div><button type="button" id="liClose" aria-label="關閉此頁">✕ 關閉此頁</button></div>
+    <div class="li-cols">
+      <div class="li-left"><div class="li-mine" id="liMine"></div><div class="li-chart" id="liChart"></div><div class="li-tg"><button type="button" id="liData" aria-pressed="false">📊 顯示數據</button></div></div>
+      <div class="li-right"><div class="li-hist" id="liHist" hidden></div><div class="li-exp" id="liExp"><div class="li-body" id="liBody"></div>
+    <p class="li-note">以上是一般衛教資訊，不能取代醫師判讀。各院所的檢驗方法、單位和參考值可能不同，請以報告上的參考值為準；結果異常或身體不適時，請和醫師討論。</p></div></div>
+    </div>
+    <div class="li-ask" id="liAsk">
+      <h3>🤖 問 AI</h3>
+      <textarea id="liQ" placeholder="想問什麼？可以打字，或按下面的麥克風用說的。你的問題會接在檢驗數據後面；不填寫時，會請 AI 解釋這個項目和你的數值。" aria-label="想問 AI 的問題"></textarea>
+      <div class="li-row"><button type="button" class="li-mic" id="liMic">🎤 按這裡用說的</button></div>
+      <details class="li-prev"><summary>看看會帶給 AI 的完整內容</summary><pre id="liPrev"></pre></details>
+      <div class="li-ais" id="liAis"></div>
+      <div class="li-pick" id="liPick" hidden role="group" aria-labelledby="liPickT"><p id="liPickT"></p><div class="li-pick-b"><button type="button" data-m="data" class="pk-data">📋 帶我的檢驗數據去問</button><button type="button" data-m="blank" class="pk-blank">💬 開空白對話（不帶數據）</button><button type="button" data-m="x" class="pk-x">取消</button></div></div>
+      <p class="li-stat" id="liStat" role="status" aria-live="polite"></p>
+      <p class="li-note">按下 AI 按鈕後可選擇「帶我的檢驗數據去問」或「開空白對話」，會開新分頁，內容會送到該 AI 網站。語音輸入使用瀏覽器內建的辨識服務（Chrome 會經由 Google 處理語音）。</p>
+    </div>
+  </div>
+</div>
 <div class="wrap">
   <header>
     <div>
-      <h1>健康記錄機器人<span class="ver" title="2026-12-11：用藥頁表頭單色、每次拿藥日期色帶兩色交替">V1.4.8</span><span class="sample" id="sampleTag">尚無資料</span></h1>
+      <h1>健康 AI 記錄<span class="ver" title="2026-12-12：總覽四個統計縮成小框，放在分頁標籤同一排">V1.4.14</span><span class="sample" id="sampleTag">尚無資料</span></h1>
       <p class="sub" id="metaLine"></p>
     </div>
     <div class="hbtns">
@@ -513,6 +593,7 @@ header #btnIO.on{background:#fff;color:#0f6e73;border-color:#fff}
     <button role="tab" type="button" data-v="dental" aria-selected="false">牙科</button>
     <button role="tab" type="button" data-v="other" aria-selected="false">疫苗與影像</button>
     <span class="statbar" id="statBar" hidden></span>
+    <span class="ovbar" id="ovBar" hidden></span>
   </nav>
 
   <section class="view" id="v-overview"></section>
@@ -799,8 +880,8 @@ function arrow(x,y,up,cls){
     :"M"+(x-4)+" "+(y-13)+"L"+(x+3)+" "+(y-6)+"M"+(x+3)+" "+(y-10.5)+"L"+(x+3)+" "+(y-6)+"L"+(x-1.5)+" "+(y-6);
   return'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>';
 }
-function spark(se){
-  var P=se.num,W=320,H=104,L=34,R=10,T=20,B=18;
+function spark(se,big){ /* big：解說視窗的大圖（V1.4.12），字和點放大，並標出每一點的數值 */
+  var P=se.num,W=big?680:320,H=big?400:104,L=big?54:34,R=big?24:10,T=big?30:20,B=big?34:18,FS=big?14:10;
   var ref=null;for(var i=P.length-1;i>=0&&!ref;i--)ref=P[i].ref;
   var vs=P.map(function(p){return p.v}),mn=Math.min.apply(null,vs),mx=Math.max.apply(null,vs);
   var lo=ref&&ref.lo!=null?ref.lo:null,hi=ref&&ref.hi!=null&&ref.hi<=Math.max(mx,1e-9)*3?ref.hi:null;
@@ -814,13 +895,15 @@ function spark(se){
   if(ref&&(lo!=null||hi!=null))g+='<rect x="'+L+'" y="'+bt.toFixed(1)+'" width="'+(W-L-R)+'" height="'+Math.max(0,bb-bt).toFixed(1)+'" fill="var(--accent-soft)"/>';
   g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+(H-B)+'" y2="'+(H-B)+'" stroke="var(--line)"/>';
   var path=P.map(function(p,i){return(i?"L":"M")+X(ts[i]).toFixed(1)+" "+Y(p.v).toFixed(1)}).join(" ");
-  g+='<path d="'+path+'" fill="none" stroke="var(--accent)" stroke-width="1.6"/>';
+  g+='<path d="'+path+'" fill="none" stroke="var(--accent)" stroke-width="'+(big?2.6:1.6)+'"/>';
   P.forEach(function(p,i){var last=i===P.length-1,bad=p.f==="hi"||p.f==="lo";
-    g+='<circle cx="'+X(ts[i]).toFixed(1)+'" cy="'+Y(p.v).toFixed(1)+'" r="'+(last?4:2.6)+'" fill="'+(bad?"var(--crit)":"var(--accent)")+'"'+(last?' stroke="var(--surface)" stroke-width="1.5"':"")+'><title>'+esc(fmtD(p.date)+"　"+p.raw)+'</title></circle>'});
+    g+='<circle cx="'+X(ts[i]).toFixed(1)+'" cy="'+Y(p.v).toFixed(1)+'" r="'+(big?(last?6.5:4.5):(last?4:2.6))+'" fill="'+(bad?"var(--crit)":"var(--accent)")+'"'+(last?' stroke="var(--surface)" stroke-width="1.5"':"")+'><title>'+esc(fmtD(p.date)+"　"+p.raw)+'</title></circle>'});
   P.forEach(function(p,i){if(!i)return;var t=trend(se.code,P[i-1],p);if(t)g+=arrow(+X(ts[i]).toFixed(1),+Y(p.v).toFixed(1),p.v>P[i-1].v,t)});
-  var tx=function(x,y,s,a){return'<text x="'+x+'" y="'+y+'" font-size="10" fill="var(--muted)" text-anchor="'+a+'">'+esc(s)+'</text>'};
-  g+=tx(L-4,Y(mx)+3,String(mx),"end");if(mn!==mx&&Math.abs(Y(mn)-Y(mx))>11)g+=tx(L-4,Y(mn)+3,String(mn),"end");
-  g+=tx(L,H-5,fmtD(P[0].date).slice(0,7),"start");if(P.length>1)g+=tx(W-R,H-5,fmtD(P[P.length-1].date).slice(0,7),"end");
+  var tx=function(x,y,s,a,c,w){return'<text x="'+x+'" y="'+y+'" font-size="'+FS+'" fill="'+(c||"var(--muted)")+'" text-anchor="'+a+'"'+(w?' font-weight="700"':"")+'>'+esc(s)+'</text>'};
+  g+=tx(L-6,Y(mx)+4,String(mx),"end");if(mn!==mx&&Math.abs(Y(mn)-Y(mx))>FS+1)g+=tx(L-6,Y(mn)+4,String(mn),"end");
+  if(big&&ref){if(hi!=null&&hi<y1&&hi>y0)g+=tx(W-R,Y(hi)-5,"上限 "+hi,"end","var(--good)");if(lo!=null&&lo>y0&&lo<y1)g+=tx(W-R,Y(lo)+FS+2,"下限 "+lo,"end","var(--good)")}
+  if(big&&P.length<=24){var step=P.length>12?2:1;P.forEach(function(p,i){if(i%step&&i!==P.length-1)return;var bad=p.f==="hi"||p.f==="lo";g+=tx(+X(ts[i]).toFixed(1),+(Y(p.v)-(i?17:11)).toFixed(1),p.raw,"middle",bad?"var(--crit)":"var(--ink)",i===P.length-1)})}
+  g+=tx(L,H-8,fmtD(P[0].date).slice(0,big?10:7),"start");if(P.length>1)g+=tx(W-R,H-8,fmtD(P[P.length-1].date).slice(0,big?10:7),"end");
   return'<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(se.name)+' 趨勢圖">'+g+'</svg>';
 }
 var pill=function(f){return f==="hi"?'<span class="pill hi">偏高</span>':f==="lo"?'<span class="pill lo">偏低</span>':f==="ok"?'<span class="pill ok">範圍內</span>':""};
@@ -830,11 +913,10 @@ function tbl(head,rows){return'<div class="scroll"><table><thead><tr>'+head.map(
 var tdn=function(n){return'<td class="num">'+nf(n)+'</td>'};
 function renderOverview(d){
   var s=stats(d),tc=0,tp=0;s.years.forEach(function(y){tc+=y.vc+y.dc;tp+=y.vp+y.dp});
-  var h='<div class="tiles">'+
-    '<div class="tile"><div class="k">就醫次數（日期＋院所）</div><div class="v">'+nf(s.trips)+'</div><div class="n">'+esc(fmtD(s.from))+' 至 '+esc(fmtD(s.to))+'</div></div>'+
-    '<div class="tile"><div class="k">部分負擔合計</div><div class="v">'+nf(tc)+' 元</div><div class="n">門診＋牙科</div></div>'+
-    '<div class="tile"><div class="k">健保點數合計</div><div class="v">'+nf(tp)+'</div><div class="n">'+nf(d.visits.length)+' 筆門診、'+nf(d.dental.length)+' 筆牙科紀錄</div></div>'+
-    '<div class="tile"><div class="k">檢驗結果</div><div class="v">'+nf(d.labs.length)+' 筆</div><div class="n">'+nf(d.vacc.length)+' 筆疫苗、'+nf(d.imaging.length)+' 筆影像報告</div></div></div>';
+  /* V1.4.14 總覽的四個統計改成小框，放在分頁標籤同一排右邊，說明文字放在滑鼠提示 */
+  var ot=function(c,k,v,n){return'<span class="ot" style="--tc:var(--'+c+')" title="'+esc(k+"："+v+"（"+n+"）")+'"><span class="otk">'+esc(k)+'</span><span class="otv">'+esc(v)+'</span></span>'};
+  var ob=$("ovBar");if(ob)ob.innerHTML=ot("c1","就醫次數",nf(s.trips),fmtD(s.from)+" 至 "+fmtD(s.to))+ot("c2","部分負擔",nf(tc)+" 元","門診＋牙科")+ot("c6","健保點數",nf(tp),nf(d.visits.length)+" 筆門診、"+nf(d.dental.length)+" 筆牙科紀錄")+ot("c3","檢驗結果",nf(d.labs.length)+" 筆",nf(d.vacc.length)+" 筆疫苗、"+nf(d.imaging.length)+" 筆影像報告");
+  statBarShow();var h="";
   var rows="",t={vn:0,vc:0,vp:0,dn:0,dc:0,dp:0};
   s.years.forEach(function(y){for(var k in t)t[k]+=y[k];rows+='<tr><td>'+esc(y.y)+'</td>'+tdn(y.vn)+tdn(y.vc)+tdn(y.vp)+tdn(y.dn)+tdn(y.dc)+tdn(y.dp)+tdn(y.vc+y.dc)+tdn(y.vp+y.dp)+'</tr>'});
   rows+='<tr class="total"><td>合計</td>'+tdn(t.vn)+tdn(t.vc)+tdn(t.vp)+tdn(t.dn)+tdn(t.dc)+tdn(t.dp)+tdn(t.vc+t.dc)+tdn(t.vp+t.dp)+'</tr>';
@@ -853,6 +935,297 @@ var GROUPS=[
   {name:"肝腎功能",re:/肌酸酐|肌酐|eGFR|轉氨|尿酸|微白蛋白|GPT|GOT|Creatinine/i},
   {name:"血壓體重",re:/收縮壓|舒張壓|體重|身高/},
   {name:"發炎指數",re:/12015C|08005C|C-?反應|Ｃ反應|\b(hs-?)?CRP\b|紅血球[沉沈]降|\bESR\b|^(WBC\b|白血球計數|White Blood Cell).*08011C|^(Seg\b|Segment|嗜中性白血球|Neutrophil).*08013C|Procalcitonin|降鈣素原|\bIL-?6\b|介白素/i}];
+/* ---------- V1.4.9 檢驗項目中文解說：點曲線卡片跳出說明。同義項目（例如 CRE、Creatinine、肌酐）共用同一則解說 ----------
+   順序有意義：比較特定的項目放前面（例如 eGFR、尿液肌酸酐要排在血液肌酸酐之前）。
+   re 比對項目名稱；codes 是名稱比不到時才用的健保檢驗代碼。內容是一般衛教資訊，參考值以各院所報告為準。 */
+var LAB_INFO=[
+  /* 甲狀腺 */
+  {zh:"促甲狀腺素受體抗體",en:"TRAb / TSI",re:/TRAb|TSI\b|TSH ?受體|促甲狀腺素?受體|TSH ?Receptor/i,
+   what:"身體免疫系統產生、會作用在甲狀腺「TSH 受體」上的抗體。",
+   mean:"用來判斷甲狀腺亢進是不是葛瑞夫茲病（Graves' disease）引起，也用來追蹤治療後復發的風險。",
+   hi:"葛瑞夫茲病（最常見）；懷孕婦女偏高時，可能影響胎兒甲狀腺。",lo:"陰性（測不到）是正常的。",
+   tip:"服用抗甲狀腺藥物後，抗體下降通常代表病情較穩定，停藥時機常會參考這個數值。"},
+  {zh:"甲狀腺刺激素",en:"TSH",re:/TSH|甲狀腺刺激素|甲促素|促甲狀腺/i,codes:["09112C"],
+   what:"腦下垂體分泌的荷爾蒙，負責「催促」甲狀腺製造甲狀腺素，是評估甲狀腺功能最敏感的第一線指標。",
+   mean:"和甲狀腺素是蹺蹺板關係：甲狀腺素不夠時 TSH 會升高，甲狀腺素太多時 TSH 會被壓低。",
+   hi:"甲狀腺功能低下（例如橋本氏甲狀腺炎）、甲狀腺素藥量不足、甲狀腺手術或放射碘治療後、亞急性甲狀腺炎恢復期。",
+   lo:"甲狀腺功能亢進（例如葛瑞夫茲病）、甲狀腺素藥量太多、甲狀腺炎初期；少數是腦下垂體問題。",
+   tip:"有服用甲狀腺素的人，醫師多半依 TSH 調整劑量，藥量改變後通常 6 到 8 週再抽血看結果。生物素（Biotin，維生素 B7）保健品可能干擾檢驗，抽血前幾天可先停用並告知醫師。"},
+  {zh:"游離甲狀腺素",en:"Free T4",re:/Free ?T4|\bFT4\b|游離甲狀腺素|游離 ?T4/i,codes:["09106C"],
+   what:"血液中沒有和蛋白質結合、真正能發揮作用的甲狀腺素（T4）。",
+   mean:"直接反映甲狀腺素夠不夠，常和 TSH 一起看，判斷甲狀腺亢進或低下。",
+   hi:"甲狀腺功能亢進、甲狀腺炎初期、甲狀腺素藥量過多。",
+   lo:"甲狀腺功能低下、甲狀腺素藥量不足；少數是腦下垂體功能不足。",
+   tip:"TSH 高、Free T4 正常，稱為「亞臨床甲狀腺低下」，常只需追蹤；兩者都異常時比較需要治療。服用甲狀腺素的人，抽血當天最好在抽血後再吃藥。"},
+  {zh:"游離三碘甲狀腺素",en:"Free T3",re:/Free ?T3|\bFT3\b|游離三碘|游離 ?T3/i,codes:["09117C"],
+   what:"甲狀腺素的活性型態，作用比 T4 更強，大部分由 T4 在身體各處轉換而來。",
+   mean:"主要用來評估甲狀腺亢進的程度，有些亢進只有 T3 偏高。",
+   hi:"甲狀腺功能亢進（特別是 T3 型亢進）。",lo:"甲狀腺低下，或重病、長期營養不足時身體減少轉換（低 T3 症候群）。",
+   tip:"評估甲狀腺低下時，T3 參考價值不如 TSH 和 Free T4。"},
+  {zh:"甲狀腺素（總量）",en:"T4",re:/\bT-?4\b|^甲狀腺素|總甲狀腺素/i,codes:["09010C"],
+   what:"血液中甲狀腺素的總量，包含和蛋白質結合的部分。",mean:"反映甲狀腺分泌量，但會受血中結合蛋白多寡影響，現在多改看 Free T4。",
+   hi:"甲狀腺亢進；懷孕、服用含雌激素的藥物時結合蛋白增加，也會偏高。",lo:"甲狀腺低下；腎病症候群、使用類固醇時結合蛋白減少，也會偏低。",tip:"和 Free T4 結果不一致時，以 Free T4 和 TSH 為主。"},
+  {zh:"三碘甲狀腺素（總量）",en:"T3",re:/\bT-?3\b|三碘甲狀腺/i,codes:["09009C"],
+   what:"血液中 T3 的總量，包含和蛋白質結合的部分。",mean:"主要用來評估甲狀腺亢進的程度。",
+   hi:"甲狀腺亢進；懷孕或服用含雌激素藥物時也可能偏高。",lo:"甲狀腺低下，或重病、營養不良時身體轉換減少。",tip:"單獨偏低不一定代表甲狀腺有病，要配合 TSH 判讀。"},
+  {zh:"甲狀腺過氧化酶抗體",en:"Anti-TPO",re:/TPO|甲狀腺過氧化|Microsom|微粒體抗體/i,
+   what:"攻擊甲狀腺過氧化酶（製造甲狀腺素需要的酵素）的自體抗體。",
+   mean:"代表有自體免疫甲狀腺炎的傾向，是橋本氏甲狀腺炎最常見的指標。",
+   hi:"橋本氏甲狀腺炎、葛瑞夫茲病；部分健康人也會輕度陽性。",lo:"陰性是正常的。",
+   tip:"抗體陽性、但 TSH 和 Free T4 正常時，通常不用吃藥，建議定期追蹤甲狀腺功能，將來變成甲狀腺低下的機會較高。"},
+  {zh:"甲狀腺球蛋白抗體",en:"Anti-Tg",re:/甲狀腺球蛋白抗體|Anti-? ?Tg|TgAb|\bATA\b/i,
+   what:"攻擊甲狀腺球蛋白的自體抗體。",mean:"和 Anti-TPO 一樣，用來判斷自體免疫甲狀腺炎；甲狀腺癌術後也會一起驗，因為它會干擾甲狀腺球蛋白的判讀。",
+   hi:"橋本氏甲狀腺炎、葛瑞夫茲病。",lo:"陰性是正常的。",tip:"甲狀腺癌術後追蹤時，抗體持續下降通常是好現象。"},
+  {zh:"甲狀腺球蛋白",en:"Thyroglobulin (Tg)",re:/甲狀腺球蛋白|Thyroglobulin/i,
+   what:"甲狀腺細胞製造、用來合成甲狀腺素的蛋白質。",mean:"主要用在分化型甲狀腺癌手術及放射碘治療後的追蹤，當作腫瘤標記。",
+   hi:"術後仍偏高或逐漸上升，可能表示有殘留或復發，需要醫師進一步評估；甲狀腺腫大、甲狀腺炎也會上升。",lo:"甲狀腺全切除並完成放射碘治療後，應該接近測不到。",
+   tip:"一定要搭配 Anti-Tg 抗體一起看，抗體陽性時 Tg 可能被低估。"},
+  /* 血糖 */
+  {zh:"糖化血色素",en:"HbA1c",re:/醣化|糖化|HbA1c|HbA1|A1C/i,codes:["09006C"],
+   what:"紅血球中的血色素和葡萄糖結合的比例。",mean:"反映最近約 2 到 3 個月的平均血糖，不受當天有沒有空腹影響，是診斷及追蹤糖尿病最重要的指標之一。",
+   hi:"5.7 到 6.4% 屬於糖尿病前期；6.5% 以上（重複確認）達糖尿病診斷標準。血糖控制不佳、缺鐵性貧血也可能讓數值偏高。",
+   lo:"一般不是問題；溶血、失血、近期輸血、懷孕、慢性腎病等讓紅血球壽命變短時，數值可能被低估。",
+   tip:"糖尿病患者的控制目標一般在 7% 以下，但年長或容易低血糖的人，醫師可能設定較寬鬆的目標。"},
+  {zh:"飯後血糖",en:"Glucose PC",re:/飯後|餐後|Glucose.*PC|Sugar.*PC|\bPC ?(Sugar|Glucose)|\b2HPG\b|PC2H/i,
+   what:"用餐後（通常 2 小時）測得的血糖。",mean:"反映身體處理一餐醣類的能力；有些人空腹血糖正常，飯後血糖卻偏高。",
+   hi:"飯後 2 小時 140 以上可能是糖耐量異常；200 以上（配合症狀或其他檢查）可達糖尿病標準。吃得太多精緻澱粉或甜食也會一時偏高。",
+   lo:"偏低（低於 70）可能是降血糖藥物過量或反應性低血糖，有冒冷汗、心悸、手抖時要注意。",tip:"時間點要抓準，從「開始吃第一口」算起 2 小時。"},
+  {zh:"空腹血糖",en:"Glucose AC",re:/空腹|飯前|葡萄糖|Glucose|Sugar|\bGlu|\bAC ?Sugar|血糖/i,codes:["09005C"],
+   what:"空腹 8 小時以上測得的血液葡萄糖濃度。",mean:"反映身體在沒有進食時調節血糖的能力，是篩檢糖尿病的基本項目。",
+   hi:"100 到 125 mg/dL 屬於空腹血糖偏高（糖尿病前期）；126 以上（另一天重複確認）達糖尿病標準。前一晚吃宵夜、壓力、感染、類固醇藥物也會讓數值上升。",
+   lo:"低於 70 mg/dL 為低血糖，常見於降血糖藥物或胰島素過量、太久沒吃東西、大量喝酒。",
+   tip:"抽血前一晚 10 點後只喝白開水；單次偏高可以重驗，並搭配糖化血色素判斷。"},
+  /* 血脂 */
+  {zh:"高密度脂蛋白膽固醇（好的膽固醇）",en:"HDL-C",re:/高密度|HDL/i,codes:["09043C"],
+   what:"能把血管壁上多餘的膽固醇運回肝臟處理的脂蛋白，俗稱「好的膽固醇」。",
+   mean:"數值越高，對血管的保護一般越好。",
+   hi:"規律運動、不抽菸、體重正常時較高，通常是好事；極高時意義不明確。",
+   lo:"男性低於 40、女性低於 50 mg/dL 屬於偏低，心血管疾病風險增加。常見原因：缺乏運動、抽菸、肥胖、三酸甘油酯高、糖尿病。",
+   tip:"有氧運動、戒菸、減重可以提升 HDL。這個項目上升才是變好。"},
+  {zh:"低密度脂蛋白膽固醇（壞的膽固醇）",en:"LDL-C",re:/低密度|LDL/i,codes:["09044C"],
+   what:"把膽固醇從肝臟運往全身的脂蛋白，太多時會堆積在血管壁形成斑塊，俗稱「壞的膽固醇」。",
+   mean:"是預防心肌梗塞、中風最主要的血脂治療目標。",
+   hi:"一般 130 mg/dL 以上算偏高，160 以上明顯偏高；有糖尿病、心血管病或腎病的人目標更嚴格（例如 100 或 70 以下）。原因包括飲食中飽和脂肪太多、遺傳（家族性高膽固醇血症）、甲狀腺低下、腎病症候群。",
+   lo:"一般不是問題，服用降血脂藥時偏低常是治療目標。",tip:"目標值要依個人風險由醫師決定；甲狀腺低下也會讓 LDL 上升。"},
+  {zh:"三酸甘油酯",en:"Triglyceride (TG)",re:/三酸甘油|Triglyceride|^TG\b|\bTG$/i,codes:["09004C"],
+   what:"血液中主要的脂肪型態，來自飲食及肝臟利用多餘熱量（特別是醣類與酒精）製造。",
+   mean:"偏高會增加心血管疾病風險，太高（500 mg/dL 以上）還可能引起急性胰臟炎。",
+   hi:"150 mg/dL 以上算偏高。常見原因：甜食、精緻澱粉、飲酒、肥胖、糖尿病控制不佳、甲狀腺低下、抽血前沒有空腹。",
+   lo:"一般不是問題，極低時可能和營養不良或甲狀腺亢進有關。",tip:"抽血前要空腹 8 到 12 小時；少喝含糖飲料、少喝酒，數值常常幾週內就會明顯改善。"},
+  {zh:"總膽固醇",en:"Total Cholesterol",re:/總膽固醇|T-?CHO|^CHOL|Cholesterol|膽固醇/i,codes:["09001C"],
+   what:"血液中所有膽固醇的總量，包括好的（HDL）和壞的（LDL）膽固醇。",
+   mean:"是血脂的整體指標，但要拆開看 LDL 和 HDL 才知道風險高低。",
+   hi:"一般 200 mg/dL 以上算偏高。原因包括飲食、遺傳、甲狀腺低下、腎病症候群；有時是 HDL 很高造成的，不一定是壞事。",
+   lo:"一般不是問題；明顯偏低可能和營養不良、甲狀腺亢進、肝病有關。",tip:"判讀時以 LDL、HDL、三酸甘油酯為主。"},
+  /* 肝腎功能 */
+  {zh:"估算腎絲球過濾率",en:"eGFR",re:/eGFR|腎絲球|GFR/i,codes:["Y00001"],
+   what:"用血液肌酸酐、年齡、性別換算出來的腎臟過濾能力，單位是 mL/min/1.73m²。",
+   mean:"代表腎功能還剩多少，數值越高越好，也是慢性腎臟病分期的依據。",
+   hi:"一般不是問題；肌肉量少的人可能被高估。",
+   lo:"60 以上屬正常或輕度下降；45 到 59 為第 3a 期，30 到 44 為第 3b 期，15 到 29 為第 4 期，低於 15 為第 5 期（需要評估透析）。低於 60 持續 3 個月以上就是慢性腎臟病。暫時下降可能因為脫水、劇烈運動、某些藥物（例如止痛藥 NSAID）。",
+   tip:"同一份報告可能同時有 MDRD、CKD-EPI 等不同公式算出的 eGFR，數值會不一樣，追蹤時請固定看同一種。這個項目上升才是變好。"},
+  {zh:"尿液白蛋白與肌酸酐比值",en:"UACR",re:/UACR|\bACR\b|白蛋白.{0,6}肌酸?酐|Albumin ?\/ ?Creatinine|微白蛋白.{0,4}(\/|與|對)? ?肌酸?酐/i,codes:["Y00006"],
+   what:"尿液中白蛋白和肌酸酐的比值，用來修正尿液濃淡造成的誤差。",
+   mean:"是腎臟早期受損最敏感的指標之一，常用在糖尿病、高血壓患者的腎病變篩檢。",
+   hi:"30 mg/g 以上為微量白蛋白尿，300 以上為巨量白蛋白尿。原因包括糖尿病或高血壓腎病變、腎炎；劇烈運動、發燒、泌尿道感染、月經期間也可能暫時偏高。",
+   lo:"低於 30 mg/g 是正常的。",tip:"單次異常建議 3 到 6 個月內重驗；3 次中有 2 次異常才算確定。"},
+  {zh:"尿液微量白蛋白",en:"Microalbumin",re:/微白蛋白|Micro-? ?albumin/i,codes:["12111C"],
+   what:"尿液中少量的白蛋白，一般試紙驗不出來，要用比較精細的方法測量。",
+   mean:"腎臟過濾膜開始受損時，白蛋白會先少量漏到尿液，是糖尿病、高血壓腎病變的早期警訊。",
+   hi:"糖尿病或高血壓造成的腎臟早期受損、腎炎；劇烈運動、發燒、泌尿道感染也可能暫時偏高。",
+   lo:"測不到或很低是正常的。",tip:"常和尿液肌酸酐一起換算成 UACR 比值，比單看濃度更準。"},
+  {zh:"尿液肌酸酐",en:"Urine Creatinine",re:/(肌酸?酐|Creatinine|\bCRE).*尿|尿.*(肌酸?酐|Creatinine)|U[-.]?CRE|Urine ?Creatinine/i,codes:["09016C","06013C"],
+   what:"尿液中的肌酸酐濃度。",mean:"本身主要用來校正尿液濃淡，算出 UACR（白蛋白／肌酸酐比值）等比值，單獨看的臨床意義較小。",
+   hi:"尿液比較濃（喝水少、早晨第一次尿）、肌肉量大。",lo:"尿液比較稀（喝很多水）、肌肉量少。",tip:"數值高低大多反映喝水量，不代表腎功能好壞。"},
+  {zh:"肌酸酐（血液）",en:"Creatinine",re:/肌酸?酐|Creatinine|\bCREA?\b|\bCr\b/i,codes:["09015C"],
+   what:"肌肉活動產生的代謝廢物，幾乎全靠腎臟排出。",
+   mean:"腎功能變差時排不出去，血中濃度就會上升，是評估腎功能的基本指標，也用來計算 eGFR。",
+   hi:"腎功能下降、脫水、劇烈運動後、大量吃肉、肌肉量大、某些藥物（例如止痛藥 NSAID、部分抗生素）。",
+   lo:"肌肉量少（年長、體型瘦小）、懷孕，通常沒有臨床意義。",
+   tip:"男女的參考值不同，肌肉量也會影響數值，看趨勢和 eGFR 比單次數值更有意義。"},
+  {zh:"尿素氮",en:"BUN",re:/尿素氮|\bBUN\b/i,codes:["09002C"],
+   what:"蛋白質代謝後產生的含氮廢物，由腎臟排出。",mean:"和肌酸酐一起評估腎功能，也會反映身體的水分狀態。",
+   hi:"腎功能下降、脫水、高蛋白飲食、腸胃道出血、心臟衰竭。",lo:"蛋白質攝取不足、嚴重肝病、懷孕、大量喝水。",tip:"BUN 和肌酸酐的比值偏高，常提示脫水。"},
+  {zh:"尿酸",en:"Uric Acid",re:/尿酸|Uric|\bUA\b/i,codes:["09013C"],
+   what:"身體分解普林（嘌呤）後的最終產物，大部分由腎臟排出。",
+   mean:"太高時會形成尿酸結晶，引起痛風或腎結石，也和高血壓、代謝症候群、腎病有關。",
+   hi:"一般超過約 7 mg/dL 算偏高。常見原因：遺傳、喝酒（特別是啤酒）、含糖飲料（果糖）、大量內臟與海鮮、肥胖、腎功能下降、利尿劑等藥物。",
+   lo:"一般不是問題；某些藥物或腎小管疾病可能讓數值偏低。",
+   tip:"沒有症狀的高尿酸不一定要吃藥；痛風發作過的人，常見目標是降到 6 以下。多喝水、少喝含糖飲料和酒。"},
+  {zh:"麩丙酮酸轉胺酶（肝功能）",en:"GPT / ALT",re:/S?GPT|\bALT\b|丙酮酸轉[氨胺]|麩丙酮/i,codes:["09026C"],
+   what:"主要存在於肝細胞內的酵素，肝細胞受損時會釋放到血液。",mean:"是反映肝細胞發炎或受損最常用的指標，比 GOT 更專一於肝臟。",
+   hi:"脂肪肝（最常見）、B 型或 C 型肝炎、喝酒、藥物或保健品造成的肝損傷、肥胖；劇烈運動後也可能輕微上升。",
+   lo:"一般沒有臨床意義。",tip:"持續偏高建議檢查 B、C 型肝炎並做腹部超音波；減重 5 到 10% 常能明顯改善脂肪肝造成的偏高。"},
+  {zh:"麩草醋酸轉胺酶（肝功能）",en:"GOT / AST",re:/S?GOT|\bAST\b|(苯|草)醋酸轉[氨胺]|麩草醋/i,codes:["09025C"],
+   what:"存在於肝臟、心臟、肌肉等組織的酵素，細胞受損時會釋放到血液。",mean:"和 GPT 一起評估肝臟，但也會受肌肉、心臟影響，專一性比 GPT 低。",
+   hi:"肝炎、脂肪肝、酒精性肝病、藥物；劇烈運動或肌肉受傷、心肌受損、溶血也會偏高。GOT 明顯高於 GPT 時，要考慮酒精或肝硬化。",
+   lo:"一般沒有臨床意義。",tip:"抽血前一兩天避免劇烈運動，結果比較準。"},
+  {zh:"丙麩胺酸轉移酶",en:"γ-GT",re:/γ-?GT|r-?GT|Gamma|GGT|丙麩胺酸|麩胺醯/i,codes:["09031C"],
+   what:"存在於肝臟和膽道的酵素。",mean:"對酒精和膽道問題特別敏感。",
+   hi:"喝酒、脂肪肝、膽道阻塞或膽結石、某些藥物（例如抗癲癇藥）。",lo:"一般沒有臨床意義。",tip:"戒酒數週後通常會下降，可以用來觀察飲酒習慣的改善。"},
+  {zh:"鹼性磷酸酶",en:"ALP",re:/鹼性磷酸|ALK-?P|\bALP\b/i,codes:["09027C"],
+   what:"主要來自肝臟、膽道和骨頭的酵素。",mean:"評估膽道和骨骼的狀況。",
+   hi:"膽道阻塞、肝病、骨骼生長期（兒童、青少年）、骨折癒合、骨質疏鬆或其他骨病、懷孕後期。",lo:"較少見，可能和營養不良、甲狀腺低下有關。",tip:"同時 γ-GT 也高時，偏向肝膽來源；γ-GT 正常時，偏向骨骼來源。"},
+  {zh:"膽紅素",en:"Bilirubin",re:/膽紅素|Bilirubin|T-?BIL|D-?BIL/i,
+   what:"紅血球分解後的產物，由肝臟處理後隨膽汁排出。",mean:"太高時皮膚和眼白會變黃（黃疸）。",
+   hi:"肝炎、膽道阻塞、溶血；吉爾伯特氏症候群（體質性、多半無害，空腹或熬夜後輕微偏高）。",lo:"一般沒有臨床意義。",tip:"直接型偏高較偏向肝膽問題，間接型偏高較偏向溶血或體質。"},
+  {zh:"白蛋白（血液）",en:"Albumin",re:/^白蛋白|血清白蛋白|^Albumin|\bALB\b/i,codes:["09038C"],
+   what:"肝臟製造、血液中含量最多的蛋白質。",mean:"反映營養狀態和肝臟製造能力，也幫助維持血管內的水分。",
+   hi:"多半是脫水造成的相對偏高。",lo:"營養不良、肝硬化、腎病症候群（從尿液流失）、慢性發炎或重病。",tip:"明顯偏低時可能出現水腫。"},
+  /* 發炎指數與血球 */
+  {zh:"高敏感度 C 反應蛋白",en:"hs-CRP",re:/hs-? ?CRP|高敏感/i,
+   what:"用更靈敏的方法測量的 C 反應蛋白，能測到很低濃度的慢性發炎。",mean:"用來評估心血管疾病風險。",
+   hi:"一般低於 1 mg/L 屬低風險，1 到 3 為中度，大於 3 為較高風險；大於 10 多半是急性感染或發炎，應等恢復後重驗。",
+   lo:"越低越好。",tip:"抽菸、肥胖、缺乏運動都會讓 hs-CRP 上升。"},
+  {zh:"C 反應蛋白",en:"CRP",re:/C-? ?反應|Ｃ反應|\bCRP\b/i,codes:["12015C"],
+   what:"身體有發炎或感染時，肝臟大量製造的蛋白質。",mean:"是判斷有沒有發炎、感染嚴重程度、以及治療是否有效的常用指標。",
+   hi:"細菌感染（通常明顯上升）、病毒感染（多半輕度上升）、自體免疫疾病、手術或外傷後、組織壞死。",lo:"低是正常的。",
+   tip:"CRP 變化很快，發炎後 6 到 8 小時開始上升，好轉後幾天內下降，適合追蹤治療反應。各院所單位可能是 mg/dL 或 mg/L，相差 10 倍，比較時要注意。"},
+  {zh:"紅血球沉降速率",en:"ESR",re:/紅血球[沉沈]降|\bESR\b/i,codes:["08005C"],
+   what:"紅血球在試管中沉降的速度。",mean:"是非特異性的發炎指標，變化比 CRP 慢，常用來追蹤慢性發炎（例如類風濕性關節炎、風濕性多發肌痛症）。",
+   hi:"感染、自體免疫疾病、貧血、懷孕、年紀較大、某些癌症（例如多發性骨髓瘤）。",lo:"一般沒有臨床意義；紅血球增多症時可能偏低。",tip:"女性和年長者的參考值通常較高。"},
+  {zh:"白血球數",en:"WBC",re:/^(WBC|白血球計數|白血球數|White Blood)|^WBC\b|白血球(?!分類)/i,codes:["08011C"],
+   what:"血液中負責對抗感染的白血球總數。",mean:"反映免疫系統和骨髓的狀態。",
+   hi:"細菌感染、發炎、壓力、抽菸、使用類固醇；明顯過高時要排除血液疾病。",
+   lo:"病毒感染、某些藥物（例如抗甲狀腺藥物、化療）、自體免疫疾病、骨髓功能不佳、營養不良（B12、葉酸不足）。",
+   tip:"服用抗甲狀腺藥物（例如 Methimazole、PTU）的人，如果發燒、喉嚨痛，要立刻就醫檢查白血球。"},
+  {zh:"嗜中性白血球",en:"Neutrophil (Seg)",re:/^Seg\b|Segment|嗜中性|Neutrophil/i,codes:["08013C"],
+   what:"白血球中數量最多的一種，負責吞噬細菌。",mean:"比例或數量偏高，常代表細菌感染或急性發炎。",
+   hi:"細菌感染、急性發炎、壓力、使用類固醇。",lo:"病毒感染、藥物（例如抗甲狀腺藥物、化療）、自體免疫疾病；絕對數過低時容易感染。",
+   tip:"白血球分類報告常是百分比，乘上白血球總數才是真正的數量。"},
+  {zh:"降鈣素原",en:"Procalcitonin (PCT)",re:/Procalcitonin|降鈣素原|\bPCT\b/i,
+   what:"細菌感染時身體大量產生的蛋白質。",mean:"用來區分細菌感染和病毒感染、評估敗血症，以及決定抗生素何時可以停用。",
+   hi:"細菌感染、敗血症；大手術、嚴重外傷後也會上升。",lo:"低是正常的；病毒感染通常不會明顯上升。",tip:"多半在住院或急診時檢驗。"},
+  {zh:"介白素-6",en:"IL-6",re:/\bIL-? ?6\b|介白素/i,
+   what:"免疫細胞分泌的發炎訊號物質。",mean:"反映急性發炎和免疫反應的強度。",hi:"嚴重感染、敗血症、自體免疫疾病、大手術後。",lo:"低是正常的。",tip:"多半在住院或特殊評估時才會檢驗。"},
+  {zh:"血色素",en:"Hemoglobin (Hb)",re:/血色素|血紅素|\bHGB\b|^Hb\b|Hemoglobin/i,codes:["08003C"],
+   what:"紅血球中負責攜帶氧氣的蛋白質。",mean:"是判斷有沒有貧血的主要指標。",
+   hi:"脫水、抽菸、住在高海拔、慢性肺病、紅血球增多症。",lo:"貧血：缺鐵（月經量多、腸胃道出血）、維生素 B12 或葉酸不足、慢性腎病、慢性發炎、地中海型貧血。",
+   tip:"男性和女性的參考值不同。缺鐵性貧血的原因要找出來，不要只補鐵。"},
+  {zh:"血小板",en:"Platelet",re:/血小板|\bPLT\b|Platelet/i,codes:["08006C"],
+   what:"負責止血、凝血的血球。",mean:"太少容易出血、瘀青，太多可能增加血栓風險。",
+   hi:"發炎、缺鐵、手術或感染後的反應；持續明顯偏高要排除骨髓疾病。",lo:"病毒感染、藥物、肝硬化（脾臟腫大）、自體免疫疾病、骨髓問題。",tip:"偏低時避免自行服用阿斯匹靈等影響凝血的藥物。"},
+  /* 血壓體重 */
+  {zh:"收縮壓",en:"Systolic BP",re:/收縮壓|Systolic|\bSBP\b/i,
+   what:"心臟收縮、把血液打出去時，血管承受的壓力，也就是血壓計上面的數字。",mean:"長期偏高會傷害心臟、腦血管、腎臟和眼睛。",
+   hi:"依台灣高血壓治療指引，居家血壓 130/80 mmHg 以上就屬於高血壓。原因：遺傳、鹽分攝取多、肥胖、缺乏運動、喝酒、壓力、睡眠呼吸中止、甲狀腺亢進、腎臟病，以及量測前喝咖啡或抽菸。",
+   lo:"低於 90 mmHg 且有頭暈、無力時要注意，可能是降壓藥過量、脫水、失血。",
+   tip:"建議用「722」原則量居家血壓：連續 7 天、早晚各量 1 次（起床後 1 小時內、睡前）、每次量 2 遍取平均。"},
+  {zh:"舒張壓",en:"Diastolic BP",re:/舒張壓|Diastolic|\bDBP\b/i,
+   what:"心臟放鬆、回填血液時，血管承受的壓力，也就是血壓計下面的數字。",mean:"和收縮壓一起判斷是否有高血壓。",
+   hi:"居家血壓 80 mmHg 以上就屬於偏高；年輕人舒張壓偏高較常見，常和體重、鹽分、喝酒有關。",lo:"過低（低於 60）且有頭暈時要注意，年長者可能和血管硬化有關。",tip:"量血壓前先安靜坐 5 分鐘，手臂和心臟同高。"},
+  {zh:"脈搏（心跳）",en:"Pulse / Heart Rate",re:/脈搏|心跳|心率|Pulse|Heart ?Rate|\bHR\b/i,
+   what:"每分鐘心臟跳動的次數。",mean:"安靜時一般在 60 到 100 次之間。",hi:"發燒、脫水、貧血、緊張、咖啡因、甲狀腺亢進、心律不整。",
+   lo:"規律運動的人可能較慢；也可能是乙型阻斷劑等藥物、甲狀腺低下、心臟傳導問題。",tip:"心跳忽快忽慢、或伴隨胸悶、頭暈，應就醫檢查心電圖。"},
+  {zh:"身體質量指數",en:"BMI",re:/BMI|身體質量/i,
+   what:"體重（公斤）除以身高（公尺）的平方。",mean:"評估體重是否合宜的簡易指標。",
+   hi:"依國健署標準，24 到 27 為過重，27 以上為肥胖，會增加糖尿病、高血壓、高血脂、脂肪肝等風險。",lo:"低於 18.5 為體重過輕，可能營養不足或有潛在疾病。",tip:"BMI 不分肌肉和脂肪，建議搭配腰圍一起看。"},
+  {zh:"腰圍",en:"Waist",re:/腰圍|Waist/i,
+   what:"肚臍高度水平量的腹部周長。",mean:"反映腹部（內臟）脂肪，比 BMI 更能預測代謝疾病風險。",
+   hi:"男性 90 公分、女性 80 公分以上屬於腹部肥胖，是代謝症候群的指標之一。",lo:"一般不是問題。",tip:"量的時候站直、自然呼氣，在吐氣結束時量。"},
+  {zh:"體重",en:"Body Weight",re:/體重|Weight/i,
+   what:"身體的總重量。",mean:"搭配身高換算 BMI；短期內明顯變化常有健康意義。",
+   hi:"體重增加可能來自飲食與活動量改變、甲狀腺低下、水腫（心臟、腎臟問題）、某些藥物（類固醇、部分精神科藥物）。",
+   lo:"半年內沒有刻意減重卻減少 5% 以上，要注意甲狀腺亢進、糖尿病、腸胃疾病、憂鬱或其他疾病。",tip:"固定在早上起床、上完廁所、吃早餐前量，比較準。"},
+  {zh:"身高",en:"Height",re:/身高|Height/i,
+   what:"身體的高度。",mean:"用來計算 BMI 和 eGFR 等指標。",hi:"成人後不會再增加。",lo:"中老年身高明顯變矮（例如 3 公分以上），可能是骨質疏鬆造成的脊椎壓迫性骨折。",tip:"年長者可以每年量一次身高，觀察骨質狀況。"}
+];
+function labInfoOf(s){
+  var t=(s.name||"")+" "+(s.sub||""),i;
+  for(i=0;i<LAB_INFO.length;i++)if(LAB_INFO[i].re.test(s.name||""))return LAB_INFO[i];
+  for(i=0;i<LAB_INFO.length;i++)if(LAB_INFO[i].re.test(t))return LAB_INFO[i];
+  for(i=0;i<LAB_INFO.length;i++)if(s.code&&LAB_INFO[i].codes&&LAB_INFO[i].codes.indexOf(s.code)>=0)return LAB_INFO[i];
+  return null;
+}
+/* ---------- V1.4.9 問 AI：可以打字或語音提問，帶入項目與數值後開啟 AI 網站。之後要改連哪個 AI，改這個清單就好 ----------
+   q：網址後面接問題（會自動編碼）；沒有 q 的網站，問題會先複製到剪貼簿，開啟後按 Ctrl+V 貼上。 */
+var AI_TARGETS=[
+  {id:"chatgpt",name:"ChatGPT",q:"https://chatgpt.com/?q=",home:"https://chatgpt.com/",c:"#10a37f"},
+  {id:"claude",name:"Claude",q:"https://claude.ai/new?q=",home:"https://claude.ai/new",c:"#d97757"},
+  {id:"gemini",name:"Gemini",url:"https://gemini.google.com/app",c:"#4c7ff0"},
+  {id:"perplexity",name:"Perplexity",q:"https://www.perplexity.ai/search?q=",home:"https://www.perplexity.ai/",c:"#1f8a9e"}];
+var liCur=null,liRec=null;
+function liSeries(k){var S=state.series||[];for(var i=0;i<S.length;i++)if(S[i].key===k)return S[i];return null}
+var LI_FT={hi:"偏高",lo:"偏低",ok:"範圍內"};
+/* V1.4.10 問 AI 一律先帶上這個項目的完整檢驗數據（名稱、分類、參考值、歷次日期與數值、判讀、院所），使用者的問題接在最後 */
+function liContext(s,max){
+  var info=labInfoOf(s),lp=s.lastp,vs=s.num.map(function(q){return q.v}),gi=gidx(s),out=s.pts.filter(function(q){return q.f==="hi"||q.f==="lo"}).length;
+  var P=s.pts.slice(-(max||s.pts.length));
+  var L=["【我的檢驗數據】",
+    "檢驗項目："+s.name+(info?"（"+info.zh+"，"+info.en+"）":"")+(s.sub&&s.sub!==s.name?"；報告名稱："+s.sub:""),
+    (gi>=0?"分類："+GROUPS[gi].name+"　":"")+(s.code?"健保檢驗代碼："+s.code:""),
+    "最近一次："+lp.raw+(LI_FT[lp.f]?"（"+LI_FT[lp.f]+"）":"")+"，日期 "+fmtD(lp.date)+(lp.ref?"，參考值 "+refText(lp.ref):"")+(lp.inst?"，"+lp.inst:""),
+    "共檢驗 "+s.pts.length+" 次"+(vs.length?"，平均 "+avgOf(vs)+"，最低 "+Math.min.apply(null,vs)+"，最高 "+Math.max.apply(null,vs):"")+"，超出參考值 "+out+" 次",
+    "歷次結果（由舊到新"+(P.length<s.pts.length?"，最近 "+P.length+" 次":"")+"）："];
+  P.forEach(function(q){L.push("・"+fmtD(q.date)+"　"+q.raw+(LI_FT[q.f]?"（"+LI_FT[q.f]+"）":"")+(q.ref&&refText(q.ref)!==refText(lp.ref)?"　參考值 "+refText(q.ref):"")+(q.inst?"　"+q.inst:""))});
+  return L.filter(function(x){return x}).join("\n");
+}
+function liQuestion(max,withData){
+  var s=liCur,q=$("liQ").value.trim(),ctx=s&&withData!==false?liContext(s,max):"";
+  if(!q)q="這個檢驗項目是什麼？我的數值和變化代表什麼？需要注意什麼、要看哪一科？";
+  return"請用繁體中文、白話回答。以下是我自己的檢驗紀錄，請根據這些數據回答我最後的問題。\n\n"+(ctx?ctx:(s?"檢驗項目：「"+s.name+"」":""))+"\n\n【我的問題】\n"+q;
+}
+function liPrev(){var e=$("liPrev");if(e&&liCur)e.textContent=liQuestion()}
+var liPickAi=null;
+function liPickHide(){liPickAi=null;$("liPick").hidden=true}
+/* V1.4.10 按某個 AI 時先二擇一：帶數據去問，或開空白對話 */
+function liChoose(id){var t=AI_TARGETS.filter(function(x){return x.id===id})[0];if(!t)return;liPickAi=id;$("liPickT").textContent="要怎麼開 "+t.name+"？";var p=$("liPick");p.hidden=false;p.scrollIntoView({block:"nearest",behavior:"smooth"});p.querySelector(".pk-data").focus({preventScroll:true})}
+function liSay(t){$("liStat").textContent=t||""}
+function liStopRec(){if(liRec){try{liRec.abort()}catch(e){}liRec=null}var b=$("liMic");if(b){b.classList.remove("on");b.textContent="🎤 按這裡用說的"}}
+function openLabInfo(k,ai){
+  var s=liSeries(k);if(!s)return;liCur=s;liStopRec();
+  var info=labInfoOf(s),lp=s.lastp,vs=s.num.map(function(q){return q.v});
+  var sec=function(h,t,c){return t?'<h3'+(c?' class="'+c+'"':"")+'>'+esc(h)+'</h3><p>'+esc(t)+'</p>':""};
+  $("liTitle").textContent=info?info.zh:s.name;
+  $("liSub").textContent=info?(s.name!==info.zh?s.name+"　":"")+info.en:(s.sub&&s.sub!==s.name?s.sub:"");
+  $("liMine").innerHTML='<div class="li-v"><strong>'+esc(lp.raw)+'</strong>'+pill(lp.f)+'</div><div class="sub">'+
+    (lp.ref?"參考值 "+esc(refText(lp.ref))+"　":"")+"最近 "+esc(fmtD(lp.date))+"　共 "+s.pts.length+" 次"+(vs.length>1?"　最低 "+Math.min.apply(null,vs)+"、最高 "+Math.max.apply(null,vs):"")+(s.code?"　代碼 "+esc(s.code):"")+'</div>';
+  $("liChart").innerHTML=s.num.length>=2?spark(s,true):'<p class="sub">數值少於兩次或為文字結果，無法畫曲線。</p>';
+  liShowData(false);
+  $("liHist").innerHTML='<h3>歷年檢驗數據（共 '+s.pts.length+' 次，新到舊）</h3><div class="scroll"><table><thead><tr><th>檢驗日期</th><th class="num">結果</th><th>判讀</th><th>參考值</th><th>院所</th></tr></thead><tbody>'+s.pts.slice().reverse().map(function(q){return'<tr><td>'+esc(fmtD(q.date))+'</td><td class="num"><strong>'+esc(q.raw)+'</strong></td><td>'+pill(q.f)+'</td><td>'+esc(refText(q.ref))+'</td><td>'+esc(q.inst)+'</td></tr>'}).join("")+'</tbody></table></div>';
+  $("liBody").innerHTML=info?sec("這是什麼",info.what)+sec("代表什麼",info.mean)+sec("偏高可能的原因",info.hi,"hi")+sec("偏低可能的原因",info.lo,"lo")+sec("小提醒",info.tip,"tip"):
+    '<p class="sub">這個項目還沒有內建的中文解說。可以用下面的「問 AI」詢問。</p>';
+  $("liQ").value="";liSay("");liPrev();liPickHide();
+  var m=$("labInfo");m.hidden=false;document.body.classList.add("li-open");
+  if(ai){var a=$("liAsk");setTimeout(function(){a.scrollIntoView({block:"start",behavior:"smooth"});$("liQ").focus()},30)}
+  else{$("liCard").scrollTop=0;$("liClose").focus()}
+}
+/* V1.4.12 大圖右下「顯示數據」：右側切換成歷年數據表和大圖對照，再按一次回到解說 */
+function liShowData(on){$("liHist").hidden=!on;$("liExp").hidden=on;var b=$("liData");b.setAttribute("aria-pressed",on?"true":"false");b.textContent=on?"✕ 關閉數據（回到解說）":"📊 顯示數據";b.classList.toggle("on",on)}
+function closeLabInfo(){liStopRec();$("labInfo").hidden=true;document.body.classList.remove("li-open");liCur=null}
+function liMic(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){liSay("這個瀏覽器不支援語音輸入，請改用 Chrome 或 Edge，或用鍵盤打字（Windows 可按 Win+H 語音輸入）。");return}
+  if(liRec){liStopRec();liSay("已停止聽寫。");return}
+  var r=new SR(),base=$("liQ").value;r.lang="zh-TW";r.interimResults=true;r.continuous=false;liRec=r;
+  var b=$("liMic");b.classList.add("on");b.textContent="⏹ 聽寫中，按這裡停止";liSay("請說話…");
+  r.onresult=function(ev){var fin="",tmp="";for(var i=0;i<ev.results.length;i++){if(ev.results[i].isFinal)fin+=ev.results[i][0].transcript;else tmp+=ev.results[i][0].transcript}
+    $("liQ").value=(base?base+" ":"")+fin+tmp;liPrev();liSay(tmp?"聽到："+tmp:"")};
+  r.onerror=function(ev){var e=ev.error;liSay(e==="not-allowed"||e==="service-not-allowed"?"沒有麥克風權限。請在網址列左邊允許使用麥克風後再試一次。":e==="no-speech"?"沒有聽到聲音，請再按一次試試。":e==="network"?"語音辨識需要網路連線。":"語音輸入發生問題（"+e+"）。")};
+  r.onend=function(){if(liRec===r){liRec=null;b.classList.remove("on");b.textContent="🎤 按這裡用說的";if(!$("liStat").textContent||$("liStat").textContent.indexOf("聽到")===0||$("liStat").textContent==="請說話…")liSay($("liQ").value?"聽寫完成，可以修改文字後選擇要問的 AI。":"")}};
+  try{r.start()}catch(e){liStopRec();liSay("無法啟動語音輸入。")}
+}
+/* V1.4.11 修正：一定要在開新分頁「之前」複製。開了新分頁後這一頁失去焦點，瀏覽器會拒絕寫入剪貼簿，
+   剪貼簿就會停在上一次的內容。先用同步的 execCommand 複製（立即生效），再補一次 clipboard API。 */
+function liCopyNow(t){
+  var ok=false,f=document.activeElement;
+  try{var a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;top:0;left:0;width:1px;height:1px;opacity:0";
+    ($("liCard")||document.body).appendChild(a);a.focus();a.select();a.setSelectionRange(0,t.length);ok=document.execCommand("copy");a.remove()}catch(e){}
+  try{if(f&&f.focus)f.focus({preventScroll:true})}catch(e){}
+  try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).catch(function(){})}catch(e){}
+  return ok;
+}
+function liAsk(id,withData){
+  var t=AI_TARGETS.filter(function(x){return x.id===id})[0];if(!t)return;liStopRec();liPickHide();
+  var mine=$("liQ").value.trim(),q,url;
+  if(withData){q=liQuestion(0,true);var uq=q;if(t.q&&encodeURIComponent(uq).length>7000)uq=liQuestion(40,true);url=t.q?t.q+encodeURIComponent(uq):t.url}
+  else{q=mine?"請用繁體中文回答。"+mine:"";url=t.q&&q?t.q+encodeURIComponent(q):t.home||t.url}
+  var ok=q?liCopyNow(q):false; /* 先複製這一張圖的內容，再開新分頁 */
+  window.open(url,"_blank","noopener");
+  if(!q){liSay("已開啟 "+t.name+" 空白對話。");return}
+  var what=withData?"「"+liCur.name+"」的檢驗數據和問題":"問題";
+  liSay(t.q?"已開啟 "+t.name+"，"+what+"已帶入。"+(ok?"（也已複製，萬一沒有帶入，按 Ctrl+V 貼上）":""):(ok?"已開啟 "+t.name+"，"+what+"已複製，請在對話框按 Ctrl+V（手機長按）貼上後送出。":"已開啟 "+t.name+"，但複製失敗，請展開上面「看看會帶給 AI 的完整內容」手動複製。"));
+}
 function noResultCard(d){
   var have={},img={},m={};d.labs.forEach(function(l){have[l.code]=1});d.imaging.forEach(function(x){img[x.code]=1});
   d.visits.forEach(function(v){var dt=v.date||v.rx;v.items.forEach(function(x){
@@ -869,7 +1242,8 @@ function gtag(s){var i=gidx(s);return i<0?"":'<span class="gtag g'+i+'">'+esc(GR
 function statBlocks(S){var c={hi:0,lo:0,ok:0,"":0};S.forEach(function(x){c[x.lastp.f||""]++});
   var bar=$("statBar");if(bar)bar.innerHTML=[["hi","偏高","var(--crit)"],["lo","偏低","var(--c6)"],["ok","範圍內","var(--good)"],["","無參考值","#6b7f82"]].map(function(r){return'<button type="button" class="stat mini" data-f="'+r[0]+'" style="--sc:'+r[2]+'" title="最近一次結果：'+r[1]+'。點一下選取這一類，下方畫出曲線"><span class="sn">'+c[r[0]]+'</span><span class="sl">'+r[1]+'</span></button>'}).join("");
   statBarShow();return""}
-function statBarShow(){var bar=$("statBar"),t=document.querySelector('#tabs [data-v="labs"]');if(bar)bar.hidden=!(t&&t.getAttribute("aria-selected")==="true"&&bar.innerHTML)}
+function statBarShow(){var bar=$("statBar"),t=document.querySelector('#tabs [data-v="labs"]');if(bar)bar.hidden=!(t&&t.getAttribute("aria-selected")==="true"&&bar.innerHTML);
+  var ob=$("ovBar"),o=document.querySelector('#tabs [data-v="overview"]');if(ob)ob.hidden=!(o&&o.getAttribute("aria-selected")==="true"&&ob.innerHTML)}
 function mini(s){
   var P=s.num,W=110,H=30,pd=4,bad=function(p){return p.f==="hi"||p.f==="lo"};
   if(!P.length)return'<span class="sub">—</span>';
@@ -914,9 +1288,10 @@ function renderSel(){
   if(!S.length){box.innerHTML='<div class="card"><h2>已選項目的曲線與統計</h2><p class="sub">還沒有選取項目。在上方列表勾選一個或多個檢驗項目。</p></div>';return}
   var card=function(s){
     var lp=s.lastp,bad=lp.f==="hi"||lp.f==="lo";
-    return'<div class="lab '+gcls(s)+(bad?" flag":"")+'"><div class="top"><div class="name">'+esc(s.name)+'</div><div class="latest">'+esc(lp.raw)+'</div></div>'+
+    var inf=labInfoOf(s);
+    return'<div class="lab '+gcls(s)+(bad?" flag":"")+'" data-k="'+esc(s.key)+'" tabindex="0" role="button" aria-haspopup="dialog" title="點一下看「'+esc(inf?inf.zh:s.name)+'」的中文解說"><div class="top"><div class="name">'+esc(s.name)+'</div><div class="top-r"><div class="latest">'+esc(lp.raw)+'</div><button type="button" class="ask-ai" data-k="'+esc(s.key)+'" title="用語音或文字問 AI 這個項目" aria-label="問 AI：'+esc(s.name)+'">🎤 問 AI</button></div></div>'+
       '<div class="meta"><span>'+esc(s.code)+'</span>'+pill(lp.f)+(lp.ref?'<span>參考值 '+esc(refText(lp.ref))+'</span>':"")+'<span>最近 '+esc(fmtD(lp.date))+'</span></div>'+
-      (s.num.length>=2?spark(s):'<p class="sub">數值少於兩次或為文字結果，無法畫曲線。</p>')+'</div>'};
+      (s.num.length>=2?spark(s):'<p class="sub">數值少於兩次或為文字結果，無法畫曲線。</p>')+'<div class="hint">ⓘ 點卡片看'+(inf?"「"+esc(inf.zh)+"」":"")+'中文解說</div></div>'};
   /* V1.4.5 曲線依檢驗分類分組排列，各組有標題並隔開 */
   var bins={};S.forEach(function(s){var g=gidx(s);(bins[g]=bins[g]||[]).push(s)});
   var charts=GROUPS.map(function(g,i){return i}).concat([-1]).filter(function(i){return bins[i]}).map(function(i){
@@ -1302,7 +1677,7 @@ $("btnKeep").addEventListener("click",function(){ /* 像 Enter 一樣直接儲�
 $("btnBackup").addEventListener("click",function(){downloadBlob("健康記錄備份_"+today()+".json",new Blob([JSON.stringify(store,null,1)],{type:"application/json"}))});
 $("btnRestore").addEventListener("click",function(){$("restoreFile").click()});
 $("restoreFile").addEventListener("change",function(){var f=this.files&&this.files[0];this.value="";if(!f)return;
-  f.text().then(function(t){var s=fixStore(JSON.parse(t));if(!s)throw new Error("不是健康記錄機器人的備份檔");
+  f.text().then(function(t){var s=fixStore(JSON.parse(t));if(!s)throw new Error("不是健康 AI 記錄（健康記錄機器人）的備份檔");
     if(!confirm("讀取備份會用備份裡的資料取代目前所有成員的資料（"+s.people.map(function(p){return p.name}).join("、")+"）。確定？"))return;
     store=s;saveAll();afterStoreChange();say("已讀取備份。")}).catch(function(e){say("讀取備份失敗："+e.message,true)})});
 
@@ -1411,6 +1786,21 @@ $("v-labs").addEventListener("click",function(ev){var b=ev.target.closest("butto
   else if(b.classList.contains("grp")){var g=GROUPS[+b.dataset.g];state.sel={};(state.series||[]).forEach(function(x){if(g.re.test(x.name+" "+x.sub+" "+x.code))state.sel[x.key]=1});picks.forEach(function(c){c.checked=!!state.sel[c.dataset.k]});saveSel();renderSel();var t=$("labSel");}
   else if(b.classList.contains("stat")){var f=b.dataset.f;state.sel={};(state.series||[]).forEach(function(x){if((x.lastp.f||"")===f)state.sel[x.key]=1});picks.forEach(function(c){c.checked=!!state.sel[c.dataset.k]});saveSel();renderSel();var t2=$("labSel");}
   else if(b.id==="selAll"||b.id==="selNone"){var on=b.id==="selAll";state.sel={};picks.forEach(function(c){c.checked=on;if(on)state.sel[c.dataset.k]=1});saveSel();renderSel()}});
+/* V1.4.9 點曲線卡片看中文解說；按「問 AI」直接到提問區 */
+$("v-labs").addEventListener("click",function(ev){
+  var a=ev.target.closest("button.ask-ai");if(a){ev.stopPropagation();openLabInfo(a.dataset.k,true);return}
+  if(ev.target.closest("button,a,input,label,select,textarea"))return;
+  var c=ev.target.closest(".labs .lab[data-k]");if(c)openLabInfo(c.dataset.k,false)});
+$("v-labs").addEventListener("keydown",function(ev){if(ev.key!=="Enter"&&ev.key!==" ")return;var c=ev.target;if(!c.matches||!c.matches(".labs .lab[data-k]"))return;ev.preventDefault();openLabInfo(c.dataset.k,false)});
+$("liAis").innerHTML=AI_TARGETS.map(function(t){return'<button type="button" data-ai="'+esc(t.id)+'" style="--ac:'+esc(t.c||"#2f7fd6")+'">問 '+esc(t.name)+'</button>'}).join("");
+$("liAis").addEventListener("click",function(ev){var b=ev.target.closest("button[data-ai]");if(b)liChoose(b.dataset.ai)});
+$("liMic").addEventListener("click",liMic);
+$("liQ").addEventListener("input",liPrev);
+$("liData").addEventListener("click",function(){liShowData($("liHist").hidden)});
+$("liPick").addEventListener("click",function(ev){var b=ev.target.closest("button[data-m]");if(!b)return;if(b.dataset.m==="x"){liPickHide();return}liAsk(liPickAi,b.dataset.m==="data")});
+$("liClose").addEventListener("click",closeLabInfo);
+$("labInfo").addEventListener("click",function(ev){if(ev.target===this)closeLabInfo()});
+document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&!$("labInfo").hidden)closeLabInfo()});
 $("v-visits").addEventListener("input",function(ev){if(ev.target.id==="q"){state.q=ev.target.value;renderVisits(state.data);var q=$("q");q.focus();q.setSelectionRange(q.value.length,q.value.length)}});
 $("v-visits").addEventListener("change",function(ev){if(ev.target.id==="yearSel"){state.year=ev.target.value;renderVisits(state.data)}});
 
@@ -1554,14 +1944,14 @@ function ioAuto(){var empty=!!state.sample,pref=null;try{pref=localStorage.getIt
   if(empty)ioSet(true,false);else if(ioFirst)ioSet(pref==="1",false);ioFirst=false}
 document.addEventListener("dragenter",function(ev){if(ev.dataTransfer&&[].indexOf.call(ev.dataTransfer.types||[],"Files")>=0&&$("drop").hidden)ioSet(true,false)});
 /* ---------- 自動更新：資料夾裡的程式換新版時，開著的頁面自己重新載入，不用重新開啟 ---------- */
-var APP_VER="1.4.8";
+var APP_VER="1.4.14";
 function verCheck(){
   if(document.hidden)return;
   var old=document.getElementById("verProbe");if(old)old.remove();
   var sc=document.createElement("script");sc.id="verProbe";sc.src="version.js?t="+Date.now();
   sc.onload=function(){var v=window.ROBOT_VER;if(!v||v===APP_VER)return;
     var k=KEY+"-reloaded-for";try{if(sessionStorage.getItem(k)===v)return;sessionStorage.setItem(k,v)}catch(e){}
-    var busy=["pImport","pPerson","pFile","pGh"].some(function(id){var e=document.getElementById(id);return e&&!e.hidden})||(document.getElementById("admin")&&!document.getElementById("admin").hidden);
+    var busy=["pImport","pPerson","pFile","pGh"].some(function(id){var e=document.getElementById(id);return e&&!e.hidden})||(document.getElementById("admin")&&!document.getElementById("admin").hidden)||(document.getElementById("labInfo")&&!document.getElementById("labInfo").hidden);
     if(busy){try{sessionStorage.removeItem(k)}catch(e){}return}
     try{if(store)saveAll()}catch(e){}
     location.reload()};
