@@ -464,6 +464,12 @@ body.li-open{overflow:hidden}
 .li-ais button{font:inherit;font-weight:700;min-height:44px;border-radius:10px;border:0;color:#fff;background:var(--ac);cursor:pointer}
 .li-ais button:hover{filter:brightness(1.08)}
 .li-stat{min-height:1.4em;font-size:13px;color:var(--muted);margin:6px 0 0}
+.li-pick{margin:10px 0 0;padding:10px 12px;border:2px solid var(--c3,#7b5cd6);border-radius:10px;background:color-mix(in srgb,var(--c3,#7b5cd6) 7%,var(--surface))}
+.li-pick[hidden]{display:none}.li-pick p{margin:0 0 8px;font-weight:700}
+.li-pick-b{display:flex;flex-wrap:wrap;gap:8px}.li-pick-b button{font:inherit;font-weight:700;min-height:44px;padding:8px 14px;border-radius:10px;cursor:pointer;border:0}
+.pk-data{background:var(--c3,#7b5cd6);color:#fff;flex:1 1 200px}.pk-blank{background:var(--surface);color:var(--ink);border:2px solid var(--line)!important;flex:1 1 140px}.pk-x{background:transparent;color:var(--muted)}
+.li-prev{margin:4px 0 8px;font-size:13px}.li-prev summary{cursor:pointer;color:var(--c3,#7b5cd6);font-weight:700}
+.li-prev pre{white-space:pre-wrap;max-height:220px;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:6px 0 0;font-size:12.5px;line-height:1.6}
 .li-ask label.ck{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}
 </style>
 </head>
@@ -514,18 +520,20 @@ body.li-open{overflow:hidden}
     <p class="li-note">以上是一般衛教資訊，不能取代醫師判讀。各院所的檢驗方法、單位和參考值可能不同，請以報告上的參考值為準；結果異常或身體不適時，請和醫師討論。</p>
     <div class="li-ask" id="liAsk">
       <h3>🤖 問 AI</h3>
-      <textarea id="liQ" placeholder="想問什麼？可以打字，或按下面的麥克風用說的。不填寫時，會請 AI 解釋這個項目和你的數值。" aria-label="想問 AI 的問題"></textarea>
-      <div class="li-row"><button type="button" class="li-mic" id="liMic">🎤 按這裡用說的</button><label class="ck"><input type="checkbox" id="liCtx" checked> 附上這個項目的數值（不含姓名）</label></div>
+      <textarea id="liQ" placeholder="想問什麼？可以打字，或按下面的麥克風用說的。你的問題會接在檢驗數據後面；不填寫時，會請 AI 解釋這個項目和你的數值。" aria-label="想問 AI 的問題"></textarea>
+      <div class="li-row"><button type="button" class="li-mic" id="liMic">🎤 按這裡用說的</button></div>
+      <details class="li-prev"><summary>看看會帶給 AI 的完整內容</summary><pre id="liPrev"></pre></details>
       <div class="li-ais" id="liAis"></div>
+      <div class="li-pick" id="liPick" hidden role="group" aria-labelledby="liPickT"><p id="liPickT"></p><div class="li-pick-b"><button type="button" data-m="data" class="pk-data">📋 帶我的檢驗數據去問</button><button type="button" data-m="blank" class="pk-blank">💬 開空白對話（不帶數據）</button><button type="button" data-m="x" class="pk-x">取消</button></div></div>
       <p class="li-stat" id="liStat" role="status" aria-live="polite"></p>
-      <p class="li-note">按下 AI 按鈕會開新分頁，問題（勾選時含檢驗數值）會送到該 AI 網站。語音輸入使用瀏覽器內建的辨識服務（Chrome 會經由 Google 處理語音）。</p>
+      <p class="li-note">按下 AI 按鈕後可選擇「帶我的檢驗數據去問」或「開空白對話」，會開新分頁，內容會送到該 AI 網站。語音輸入使用瀏覽器內建的辨識服務（Chrome 會經由 Google 處理語音）。</p>
     </div>
   </div>
 </div>
 <div class="wrap">
   <header>
     <div>
-      <h1>健康記錄機器人<span class="ver" title="2026-12-12：點檢驗曲線卡片看中文解說、卡片右上「問 AI」可用語音提問">V1.4.9</span><span class="sample" id="sampleTag">尚無資料</span></h1>
+      <h1>健康記錄機器人<span class="ver" title="2026-12-12：問 AI 自動帶上這個項目的全部檢驗數據，問題接在數據後面">V1.4.10</span><span class="sample" id="sampleTag">尚無資料</span></h1>
       <p class="sub" id="metaLine"></p>
     </div>
     <div class="hbtns">
@@ -1109,21 +1117,36 @@ function labInfoOf(s){
 /* ---------- V1.4.9 問 AI：可以打字或語音提問，帶入項目與數值後開啟 AI 網站。之後要改連哪個 AI，改這個清單就好 ----------
    q：網址後面接問題（會自動編碼）；沒有 q 的網站，問題會先複製到剪貼簿，開啟後按 Ctrl+V 貼上。 */
 var AI_TARGETS=[
-  {id:"chatgpt",name:"ChatGPT",q:"https://chatgpt.com/?q=",c:"#10a37f"},
-  {id:"claude",name:"Claude",q:"https://claude.ai/new?q=",c:"#d97757"},
+  {id:"chatgpt",name:"ChatGPT",q:"https://chatgpt.com/?q=",home:"https://chatgpt.com/",c:"#10a37f"},
+  {id:"claude",name:"Claude",q:"https://claude.ai/new?q=",home:"https://claude.ai/new",c:"#d97757"},
   {id:"gemini",name:"Gemini",url:"https://gemini.google.com/app",c:"#4c7ff0"},
-  {id:"perplexity",name:"Perplexity",q:"https://www.perplexity.ai/search?q=",c:"#1f8a9e"}];
+  {id:"perplexity",name:"Perplexity",q:"https://www.perplexity.ai/search?q=",home:"https://www.perplexity.ai/",c:"#1f8a9e"}];
 var liCur=null,liRec=null;
 function liSeries(k){var S=state.series||[];for(var i=0;i<S.length;i++)if(S[i].key===k)return S[i];return null}
-function liContext(s){
-  var info=labInfoOf(s),lp=s.lastp,last=s.pts.slice(-8).map(function(q){return fmtD(q.date)+" "+q.raw}).join("、");
-  return"我的檢驗項目「"+s.name+"」"+(info?"（"+info.zh+"，"+info.en+"）":"")+"，最近一次結果 "+lp.raw+(lp.ref?"，參考值 "+refText(lp.ref):"")+"，檢驗日期 "+fmtD(lp.date)+"。"+(s.pts.length>1?"最近幾次的數值："+last+"。":"");
+var LI_FT={hi:"偏高",lo:"偏低",ok:"範圍內"};
+/* V1.4.10 問 AI 一律先帶上這個項目的完整檢驗數據（名稱、分類、參考值、歷次日期與數值、判讀、院所），使用者的問題接在最後 */
+function liContext(s,max){
+  var info=labInfoOf(s),lp=s.lastp,vs=s.num.map(function(q){return q.v}),gi=gidx(s),out=s.pts.filter(function(q){return q.f==="hi"||q.f==="lo"}).length;
+  var P=s.pts.slice(-(max||s.pts.length));
+  var L=["【我的檢驗數據】",
+    "檢驗項目："+s.name+(info?"（"+info.zh+"，"+info.en+"）":"")+(s.sub&&s.sub!==s.name?"；報告名稱："+s.sub:""),
+    (gi>=0?"分類："+GROUPS[gi].name+"　":"")+(s.code?"健保檢驗代碼："+s.code:""),
+    "最近一次："+lp.raw+(LI_FT[lp.f]?"（"+LI_FT[lp.f]+"）":"")+"，日期 "+fmtD(lp.date)+(lp.ref?"，參考值 "+refText(lp.ref):"")+(lp.inst?"，"+lp.inst:""),
+    "共檢驗 "+s.pts.length+" 次"+(vs.length?"，平均 "+avgOf(vs)+"，最低 "+Math.min.apply(null,vs)+"，最高 "+Math.max.apply(null,vs):"")+"，超出參考值 "+out+" 次",
+    "歷次結果（由舊到新"+(P.length<s.pts.length?"，最近 "+P.length+" 次":"")+"）："];
+  P.forEach(function(q){L.push("・"+fmtD(q.date)+"　"+q.raw+(LI_FT[q.f]?"（"+LI_FT[q.f]+"）":"")+(q.ref&&refText(q.ref)!==refText(lp.ref)?"　參考值 "+refText(q.ref):"")+(q.inst?"　"+q.inst:""))});
+  return L.filter(function(x){return x}).join("\n");
 }
-function liQuestion(){
-  var s=liCur,q=$("liQ").value.trim(),ctx=$("liCtx").checked&&s?liContext(s):"";
+function liQuestion(max,withData){
+  var s=liCur,q=$("liQ").value.trim(),ctx=s&&withData!==false?liContext(s,max):"";
   if(!q)q="這個檢驗項目是什麼？我的數值和變化代表什麼？需要注意什麼、要看哪一科？";
-  return"請用繁體中文、白話回答。"+(ctx?"\n"+ctx:(s?"\n檢驗項目：「"+s.name+"」。":""))+"\n我的問題："+q;
+  return"請用繁體中文、白話回答。以下是我自己的檢驗紀錄，請根據這些數據回答我最後的問題。\n\n"+(ctx?ctx:(s?"檢驗項目：「"+s.name+"」":""))+"\n\n【我的問題】\n"+q;
 }
+function liPrev(){var e=$("liPrev");if(e&&liCur)e.textContent=liQuestion()}
+var liPickAi=null;
+function liPickHide(){liPickAi=null;$("liPick").hidden=true}
+/* V1.4.10 按某個 AI 時先二擇一：帶數據去問，或開空白對話 */
+function liChoose(id){var t=AI_TARGETS.filter(function(x){return x.id===id})[0];if(!t)return;liPickAi=id;$("liPickT").textContent="要怎麼開 "+t.name+"？";var p=$("liPick");p.hidden=false;p.scrollIntoView({block:"nearest",behavior:"smooth"});p.querySelector(".pk-data").focus({preventScroll:true})}
 function liSay(t){$("liStat").textContent=t||""}
 function liStopRec(){if(liRec){try{liRec.abort()}catch(e){}liRec=null}var b=$("liMic");if(b){b.classList.remove("on");b.textContent="🎤 按這裡用說的"}}
 function openLabInfo(k,ai){
@@ -1136,7 +1159,7 @@ function openLabInfo(k,ai){
     (lp.ref?"參考值 "+esc(refText(lp.ref))+"　":"")+"最近 "+esc(fmtD(lp.date))+"　共 "+s.pts.length+" 次"+(vs.length>1?"　最低 "+Math.min.apply(null,vs)+"、最高 "+Math.max.apply(null,vs):"")+(s.code?"　代碼 "+esc(s.code):"")+'</div>';
   $("liBody").innerHTML=info?sec("這是什麼",info.what)+sec("代表什麼",info.mean)+sec("偏高可能的原因",info.hi,"hi")+sec("偏低可能的原因",info.lo,"lo")+sec("小提醒",info.tip,"tip"):
     '<p class="sub">這個項目還沒有內建的中文解說。可以用下面的「問 AI」詢問。</p>';
-  $("liQ").value="";liSay("");
+  $("liQ").value="";liSay("");liPrev();liPickHide();
   var m=$("labInfo");m.hidden=false;document.body.classList.add("li-open");
   if(ai){var a=$("liAsk");setTimeout(function(){a.scrollIntoView({block:"start",behavior:"smooth"});$("liQ").focus()},30)}
   else{$("liCard").scrollTop=0;$("liClose").focus()}
@@ -1149,7 +1172,7 @@ function liMic(){
   var r=new SR(),base=$("liQ").value;r.lang="zh-TW";r.interimResults=true;r.continuous=false;liRec=r;
   var b=$("liMic");b.classList.add("on");b.textContent="⏹ 聽寫中，按這裡停止";liSay("請說話…");
   r.onresult=function(ev){var fin="",tmp="";for(var i=0;i<ev.results.length;i++){if(ev.results[i].isFinal)fin+=ev.results[i][0].transcript;else tmp+=ev.results[i][0].transcript}
-    $("liQ").value=(base?base+" ":"")+fin+tmp;liSay(tmp?"聽到："+tmp:"")};
+    $("liQ").value=(base?base+" ":"")+fin+tmp;liPrev();liSay(tmp?"聽到："+tmp:"")};
   r.onerror=function(ev){var e=ev.error;liSay(e==="not-allowed"||e==="service-not-allowed"?"沒有麥克風權限。請在網址列左邊允許使用麥克風後再試一次。":e==="no-speech"?"沒有聽到聲音，請再按一次試試。":e==="network"?"語音辨識需要網路連線。":"語音輸入發生問題（"+e+"）。")};
   r.onend=function(){if(liRec===r){liRec=null;b.classList.remove("on");b.textContent="🎤 按這裡用說的";if(!$("liStat").textContent||$("liStat").textContent.indexOf("聽到")===0||$("liStat").textContent==="請說話…")liSay($("liQ").value?"聽寫完成，可以修改文字後選擇要問的 AI。":"")}};
   try{r.start()}catch(e){liStopRec();liSay("無法啟動語音輸入。")}
@@ -1158,12 +1181,15 @@ function liCopy(t){
   if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t).then(function(){return true},function(){return false});
   try{var a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();var ok=document.execCommand("copy");a.remove();return Promise.resolve(ok)}catch(e){return Promise.resolve(false)}
 }
-function liAsk(id){
-  var t=AI_TARGETS.filter(function(x){return x.id===id})[0];if(!t)return;liStopRec();
-  var q=liQuestion(),url=t.q?t.q+encodeURIComponent(q):t.url;
+function liAsk(id,withData){
+  var t=AI_TARGETS.filter(function(x){return x.id===id})[0];if(!t)return;liStopRec();liPickHide();
+  var mine=$("liQ").value.trim(),q,url;
+  if(withData){q=liQuestion(0,true);var uq=q;if(t.q&&encodeURIComponent(uq).length>7000)uq=liQuestion(40,true);url=t.q?t.q+encodeURIComponent(uq):t.url}
+  else{q=mine;url=t.q&&q?t.q+encodeURIComponent("請用繁體中文回答。"+q):t.home||t.url}
   var w=window.open(url,"_blank","noopener");
-  liCopy(q).then(function(ok){liSay(t.q?"已開啟 "+t.name+"。"+(ok?"問題也已複製，如果沒有自動帶入，按 Ctrl+V 貼上。":""):(ok?"已開啟 "+t.name+"，問題已複製，請在對話框按 Ctrl+V（手機長按）貼上。":"已開啟 "+t.name+"，請把上面的問題複製過去。"))});
-  if(!w&&!t.q)liSay("瀏覽器擋住了新視窗，請允許此網站開啟彈出式視窗。");
+  if(!q){liSay("已開啟 "+t.name+" 空白對話。");return}
+  liCopy(withData||!t.q?q:"請用繁體中文回答。"+q).then(function(ok){var what=withData?"檢驗數據和問題":"問題";
+    liSay(t.q?"已開啟 "+t.name+"，"+what+"已帶入。"+(ok?"（也已複製，萬一沒有帶入，按 Ctrl+V 貼上）":""):(ok?"已開啟 "+t.name+"，"+what+"已複製，請在對話框按 Ctrl+V（手機長按）貼上後送出。":"已開啟 "+t.name+"，請把上面的內容複製過去。"))});
 }
 function noResultCard(d){
   var have={},img={},m={};d.labs.forEach(function(l){have[l.code]=1});d.imaging.forEach(function(x){img[x.code]=1});
@@ -1731,8 +1757,10 @@ $("v-labs").addEventListener("click",function(ev){
   var c=ev.target.closest(".labs .lab[data-k]");if(c)openLabInfo(c.dataset.k,false)});
 $("v-labs").addEventListener("keydown",function(ev){if(ev.key!=="Enter"&&ev.key!==" ")return;var c=ev.target;if(!c.matches||!c.matches(".labs .lab[data-k]"))return;ev.preventDefault();openLabInfo(c.dataset.k,false)});
 $("liAis").innerHTML=AI_TARGETS.map(function(t){return'<button type="button" data-ai="'+esc(t.id)+'" style="--ac:'+esc(t.c||"#2f7fd6")+'">問 '+esc(t.name)+'</button>'}).join("");
-$("liAis").addEventListener("click",function(ev){var b=ev.target.closest("button[data-ai]");if(b)liAsk(b.dataset.ai)});
+$("liAis").addEventListener("click",function(ev){var b=ev.target.closest("button[data-ai]");if(b)liChoose(b.dataset.ai)});
 $("liMic").addEventListener("click",liMic);
+$("liQ").addEventListener("input",liPrev);
+$("liPick").addEventListener("click",function(ev){var b=ev.target.closest("button[data-m]");if(!b)return;if(b.dataset.m==="x"){liPickHide();return}liAsk(liPickAi,b.dataset.m==="data")});
 $("liClose").addEventListener("click",closeLabInfo);
 $("labInfo").addEventListener("click",function(ev){if(ev.target===this)closeLabInfo()});
 document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&!$("labInfo").hidden)closeLabInfo()});
@@ -1879,7 +1907,7 @@ function ioAuto(){var empty=!!state.sample,pref=null;try{pref=localStorage.getIt
   if(empty)ioSet(true,false);else if(ioFirst)ioSet(pref==="1",false);ioFirst=false}
 document.addEventListener("dragenter",function(ev){if(ev.dataTransfer&&[].indexOf.call(ev.dataTransfer.types||[],"Files")>=0&&$("drop").hidden)ioSet(true,false)});
 /* ---------- 自動更新：資料夾裡的程式換新版時，開著的頁面自己重新載入，不用重新開啟 ---------- */
-var APP_VER="1.4.9";
+var APP_VER="1.4.10";
 function verCheck(){
   if(document.hidden)return;
   var old=document.getElementById("verProbe");if(old)old.remove();
