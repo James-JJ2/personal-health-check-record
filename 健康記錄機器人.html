@@ -533,7 +533,7 @@ body.li-open{overflow:hidden}
 <div class="wrap">
   <header>
     <div>
-      <h1>健康記錄機器人<span class="ver" title="2026-12-12：問 AI 自動帶上這個項目的全部檢驗數據，問題接在數據後面">V1.4.10</span><span class="sample" id="sampleTag">尚無資料</span></h1>
+      <h1>健康記錄機器人<span class="ver" title="2026-12-12：修正問 AI 複製內容停在第一張圖的問題">V1.4.11</span><span class="sample" id="sampleTag">尚無資料</span></h1>
       <p class="sub" id="metaLine"></p>
     </div>
     <div class="hbtns">
@@ -1177,19 +1177,26 @@ function liMic(){
   r.onend=function(){if(liRec===r){liRec=null;b.classList.remove("on");b.textContent="🎤 按這裡用說的";if(!$("liStat").textContent||$("liStat").textContent.indexOf("聽到")===0||$("liStat").textContent==="請說話…")liSay($("liQ").value?"聽寫完成，可以修改文字後選擇要問的 AI。":"")}};
   try{r.start()}catch(e){liStopRec();liSay("無法啟動語音輸入。")}
 }
-function liCopy(t){
-  if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t).then(function(){return true},function(){return false});
-  try{var a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();var ok=document.execCommand("copy");a.remove();return Promise.resolve(ok)}catch(e){return Promise.resolve(false)}
+/* V1.4.11 修正：一定要在開新分頁「之前」複製。開了新分頁後這一頁失去焦點，瀏覽器會拒絕寫入剪貼簿，
+   剪貼簿就會停在上一次的內容。先用同步的 execCommand 複製（立即生效），再補一次 clipboard API。 */
+function liCopyNow(t){
+  var ok=false,f=document.activeElement;
+  try{var a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;top:0;left:0;width:1px;height:1px;opacity:0";
+    ($("liCard")||document.body).appendChild(a);a.focus();a.select();a.setSelectionRange(0,t.length);ok=document.execCommand("copy");a.remove()}catch(e){}
+  try{if(f&&f.focus)f.focus({preventScroll:true})}catch(e){}
+  try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).catch(function(){})}catch(e){}
+  return ok;
 }
 function liAsk(id,withData){
   var t=AI_TARGETS.filter(function(x){return x.id===id})[0];if(!t)return;liStopRec();liPickHide();
   var mine=$("liQ").value.trim(),q,url;
   if(withData){q=liQuestion(0,true);var uq=q;if(t.q&&encodeURIComponent(uq).length>7000)uq=liQuestion(40,true);url=t.q?t.q+encodeURIComponent(uq):t.url}
-  else{q=mine;url=t.q&&q?t.q+encodeURIComponent("請用繁體中文回答。"+q):t.home||t.url}
-  var w=window.open(url,"_blank","noopener");
+  else{q=mine?"請用繁體中文回答。"+mine:"";url=t.q&&q?t.q+encodeURIComponent(q):t.home||t.url}
+  var ok=q?liCopyNow(q):false; /* 先複製這一張圖的內容，再開新分頁 */
+  window.open(url,"_blank","noopener");
   if(!q){liSay("已開啟 "+t.name+" 空白對話。");return}
-  liCopy(withData||!t.q?q:"請用繁體中文回答。"+q).then(function(ok){var what=withData?"檢驗數據和問題":"問題";
-    liSay(t.q?"已開啟 "+t.name+"，"+what+"已帶入。"+(ok?"（也已複製，萬一沒有帶入，按 Ctrl+V 貼上）":""):(ok?"已開啟 "+t.name+"，"+what+"已複製，請在對話框按 Ctrl+V（手機長按）貼上後送出。":"已開啟 "+t.name+"，請把上面的內容複製過去。"))});
+  var what=withData?"「"+liCur.name+"」的檢驗數據和問題":"問題";
+  liSay(t.q?"已開啟 "+t.name+"，"+what+"已帶入。"+(ok?"（也已複製，萬一沒有帶入，按 Ctrl+V 貼上）":""):(ok?"已開啟 "+t.name+"，"+what+"已複製，請在對話框按 Ctrl+V（手機長按）貼上後送出。":"已開啟 "+t.name+"，但複製失敗，請展開上面「看看會帶給 AI 的完整內容」手動複製。"));
 }
 function noResultCard(d){
   var have={},img={},m={};d.labs.forEach(function(l){have[l.code]=1});d.imaging.forEach(function(x){img[x.code]=1});
@@ -1907,7 +1914,7 @@ function ioAuto(){var empty=!!state.sample,pref=null;try{pref=localStorage.getIt
   if(empty)ioSet(true,false);else if(ioFirst)ioSet(pref==="1",false);ioFirst=false}
 document.addEventListener("dragenter",function(ev){if(ev.dataTransfer&&[].indexOf.call(ev.dataTransfer.types||[],"Files")>=0&&$("drop").hidden)ioSet(true,false)});
 /* ---------- 自動更新：資料夾裡的程式換新版時，開著的頁面自己重新載入，不用重新開啟 ---------- */
-var APP_VER="1.4.10";
+var APP_VER="1.4.11";
 function verCheck(){
   if(document.hidden)return;
   var old=document.getElementById("verProbe");if(old)old.remove();
