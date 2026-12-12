@@ -452,8 +452,12 @@ body.li-open{overflow:hidden}
 .li-left .li-mine{margin-top:0}
 .li-chart{border:1px solid var(--line);border-radius:10px;padding:6px;background:var(--bg)}
 .li-chart svg{width:100%;height:auto;display:block}
-.li-hist{margin-top:8px;font-size:14px}.li-hist summary{cursor:pointer;font-weight:700;color:var(--c6,#2f7fd6)}
-.li-hist .scroll{max-height:240px;overflow:auto}
+.li-tg{display:flex;justify-content:flex-end;margin-top:8px}
+.li-tg button{font:inherit;font-weight:700;min-height:42px;padding:8px 16px;border-radius:10px;border:2px solid var(--c6,#2f7fd6);background:var(--surface);color:var(--c6,#2f7fd6);cursor:pointer}
+.li-tg button.on,.li-tg button:hover{background:var(--c6,#2f7fd6);color:#fff}
+.li-hist[hidden],.li-exp[hidden]{display:none}
+.li-hist h3{margin:0 0 8px;font-size:15px;color:var(--c6,#2f7fd6)}
+.li-hist .scroll{max-height:440px;overflow:auto}.li-hist table{font-size:14px}
 .li-right .li-body h3:first-child{margin-top:0}
 @media (max-width:860px){.li-cols{grid-template-columns:1fr}.li-card{width:100%}}
 .li-mine{margin:12px 0 4px;padding:10px 12px;border-radius:10px;background:var(--accent-soft)}
@@ -526,9 +530,9 @@ body.li-open{overflow:hidden}
   <div class="li-card" id="liCard">
     <div class="li-head"><div><h2 id="liTitle"></h2><p class="sub" id="liSub"></p></div><button type="button" id="liClose" aria-label="關閉此頁">✕ 關閉此頁</button></div>
     <div class="li-cols">
-      <div class="li-left"><div class="li-mine" id="liMine"></div><div class="li-chart" id="liChart"></div><details class="li-hist" id="liHistBox"><summary>歷次數值</summary><div id="liHist"></div></details></div>
-      <div class="li-right"><div class="li-body" id="liBody"></div>
-    <p class="li-note">以上是一般衛教資訊，不能取代醫師判讀。各院所的檢驗方法、單位和參考值可能不同，請以報告上的參考值為準；結果異常或身體不適時，請和醫師討論。</p></div>
+      <div class="li-left"><div class="li-mine" id="liMine"></div><div class="li-chart" id="liChart"></div><div class="li-tg"><button type="button" id="liData" aria-pressed="false">📊 顯示數據</button></div></div>
+      <div class="li-right"><div class="li-hist" id="liHist" hidden></div><div class="li-exp" id="liExp"><div class="li-body" id="liBody"></div>
+    <p class="li-note">以上是一般衛教資訊，不能取代醫師判讀。各院所的檢驗方法、單位和參考值可能不同，請以報告上的參考值為準；結果異常或身體不適時，請和醫師討論。</p></div></div>
     </div>
     <div class="li-ask" id="liAsk">
       <h3>🤖 問 AI</h3>
@@ -1172,7 +1176,8 @@ function openLabInfo(k,ai){
   $("liMine").innerHTML='<div class="li-v"><strong>'+esc(lp.raw)+'</strong>'+pill(lp.f)+'</div><div class="sub">'+
     (lp.ref?"參考值 "+esc(refText(lp.ref))+"　":"")+"最近 "+esc(fmtD(lp.date))+"　共 "+s.pts.length+" 次"+(vs.length>1?"　最低 "+Math.min.apply(null,vs)+"、最高 "+Math.max.apply(null,vs):"")+(s.code?"　代碼 "+esc(s.code):"")+'</div>';
   $("liChart").innerHTML=s.num.length>=2?spark(s,true):'<p class="sub">數值少於兩次或為文字結果，無法畫曲線。</p>';
-  $("liHist").innerHTML='<div class="scroll"><table><thead><tr><th>檢驗日期</th><th class="num">結果</th><th>判讀</th><th>參考值</th><th>院所</th></tr></thead><tbody>'+s.pts.slice().reverse().map(function(q){return'<tr><td>'+esc(fmtD(q.date))+'</td><td class="num"><strong>'+esc(q.raw)+'</strong></td><td>'+pill(q.f)+'</td><td>'+esc(refText(q.ref))+'</td><td>'+esc(q.inst)+'</td></tr>'}).join("")+'</tbody></table></div>';
+  liShowData(false);
+  $("liHist").innerHTML='<h3>歷年檢驗數據（共 '+s.pts.length+' 次，新到舊）</h3><div class="scroll"><table><thead><tr><th>檢驗日期</th><th class="num">結果</th><th>判讀</th><th>參考值</th><th>院所</th></tr></thead><tbody>'+s.pts.slice().reverse().map(function(q){return'<tr><td>'+esc(fmtD(q.date))+'</td><td class="num"><strong>'+esc(q.raw)+'</strong></td><td>'+pill(q.f)+'</td><td>'+esc(refText(q.ref))+'</td><td>'+esc(q.inst)+'</td></tr>'}).join("")+'</tbody></table></div>';
   $("liBody").innerHTML=info?sec("這是什麼",info.what)+sec("代表什麼",info.mean)+sec("偏高可能的原因",info.hi,"hi")+sec("偏低可能的原因",info.lo,"lo")+sec("小提醒",info.tip,"tip"):
     '<p class="sub">這個項目還沒有內建的中文解說。可以用下面的「問 AI」詢問。</p>';
   $("liQ").value="";liSay("");liPrev();liPickHide();
@@ -1180,6 +1185,8 @@ function openLabInfo(k,ai){
   if(ai){var a=$("liAsk");setTimeout(function(){a.scrollIntoView({block:"start",behavior:"smooth"});$("liQ").focus()},30)}
   else{$("liCard").scrollTop=0;$("liClose").focus()}
 }
+/* V1.4.12 大圖右下「顯示數據」：右側切換成歷年數據表和大圖對照，再按一次回到解說 */
+function liShowData(on){$("liHist").hidden=!on;$("liExp").hidden=on;var b=$("liData");b.setAttribute("aria-pressed",on?"true":"false");b.textContent=on?"✕ 關閉數據（回到解說）":"📊 顯示數據";b.classList.toggle("on",on)}
 function closeLabInfo(){liStopRec();$("labInfo").hidden=true;document.body.classList.remove("li-open");liCur=null}
 function liMic(){
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -1783,6 +1790,7 @@ $("liAis").innerHTML=AI_TARGETS.map(function(t){return'<button type="button" dat
 $("liAis").addEventListener("click",function(ev){var b=ev.target.closest("button[data-ai]");if(b)liChoose(b.dataset.ai)});
 $("liMic").addEventListener("click",liMic);
 $("liQ").addEventListener("input",liPrev);
+$("liData").addEventListener("click",function(){liShowData($("liHist").hidden)});
 $("liPick").addEventListener("click",function(ev){var b=ev.target.closest("button[data-m]");if(!b)return;if(b.dataset.m==="x"){liPickHide();return}liAsk(liPickAi,b.dataset.m==="data")});
 $("liClose").addEventListener("click",closeLabInfo);
 $("labInfo").addEventListener("click",function(ev){if(ev.target===this)closeLabInfo()});
