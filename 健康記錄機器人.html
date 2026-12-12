@@ -441,11 +441,21 @@ header #btnIO.on{background:#fff;color:#0f6e73;border-color:#fff}
 body.li-open{overflow:hidden}
 .li[hidden]{display:none}
 .li{position:fixed;inset:0;z-index:45;background:rgba(10,20,22,.55);display:flex;align-items:center;justify-content:center;padding:16px}
-.li-card{background:var(--surface);color:var(--ink);border-radius:16px;padding:18px 20px 20px;width:min(640px,100%);max-height:calc(100vh - 32px);overflow:auto;border-top:6px solid var(--c3,#7b5cd6);box-shadow:0 14px 40px rgba(0,0,0,.3)}
+.li-card{background:var(--surface);color:var(--ink);border-radius:16px;padding:18px 22px 22px;width:min(max(67vw,640px),100%);max-height:calc(100vh - 32px);overflow:auto;border-top:6px solid var(--c3,#7b5cd6);box-shadow:0 14px 40px rgba(0,0,0,.3)}
 .li-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .li-head h2{margin:0;font-size:20px}
 .li-head .sub{margin:2px 0 0}
-.li-head button{flex:none;min-width:40px;min-height:40px;font-size:18px}
+.li-head{position:sticky;top:-18px;z-index:2;background:var(--surface);margin:-18px -22px 0;padding:14px 22px 10px;border-bottom:1px solid var(--line)}
+.li-head button{flex:none;min-height:44px;padding:8px 16px;font-size:16px;font-weight:700;border-radius:10px;background:var(--crit);color:#fff;border:0;cursor:pointer}
+.li-head button:hover{filter:brightness(1.1)}
+.li-cols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;align-items:start;margin-top:12px}
+.li-left .li-mine{margin-top:0}
+.li-chart{border:1px solid var(--line);border-radius:10px;padding:6px;background:var(--bg)}
+.li-chart svg{width:100%;height:auto;display:block}
+.li-hist{margin-top:8px;font-size:14px}.li-hist summary{cursor:pointer;font-weight:700;color:var(--c6,#2f7fd6)}
+.li-hist .scroll{max-height:240px;overflow:auto}
+.li-right .li-body h3:first-child{margin-top:0}
+@media (max-width:860px){.li-cols{grid-template-columns:1fr}.li-card{width:100%}}
 .li-mine{margin:12px 0 4px;padding:10px 12px;border-radius:10px;background:var(--accent-soft)}
 .li-v{display:flex;align-items:center;gap:8px;font-size:22px}
 .li-mine .sub{margin:4px 0 0;font-size:13px}
@@ -514,10 +524,12 @@ body.li-open{overflow:hidden}
 </div>
 <div class="li" id="labInfo" hidden role="dialog" aria-modal="true" aria-labelledby="liTitle">
   <div class="li-card" id="liCard">
-    <div class="li-head"><div><h2 id="liTitle"></h2><p class="sub" id="liSub"></p></div><button type="button" id="liClose" aria-label="關閉">✕</button></div>
-    <div class="li-mine" id="liMine"></div>
-    <div class="li-body" id="liBody"></div>
-    <p class="li-note">以上是一般衛教資訊，不能取代醫師判讀。各院所的檢驗方法、單位和參考值可能不同，請以報告上的參考值為準；結果異常或身體不適時，請和醫師討論。</p>
+    <div class="li-head"><div><h2 id="liTitle"></h2><p class="sub" id="liSub"></p></div><button type="button" id="liClose" aria-label="關閉此頁">✕ 關閉此頁</button></div>
+    <div class="li-cols">
+      <div class="li-left"><div class="li-mine" id="liMine"></div><div class="li-chart" id="liChart"></div><details class="li-hist" id="liHistBox"><summary>歷次數值</summary><div id="liHist"></div></details></div>
+      <div class="li-right"><div class="li-body" id="liBody"></div>
+    <p class="li-note">以上是一般衛教資訊，不能取代醫師判讀。各院所的檢驗方法、單位和參考值可能不同，請以報告上的參考值為準；結果異常或身體不適時，請和醫師討論。</p></div>
+    </div>
     <div class="li-ask" id="liAsk">
       <h3>🤖 問 AI</h3>
       <textarea id="liQ" placeholder="想問什麼？可以打字，或按下面的麥克風用說的。你的問題會接在檢驗數據後面；不填寫時，會請 AI 解釋這個項目和你的數值。" aria-label="想問 AI 的問題"></textarea>
@@ -533,7 +545,7 @@ body.li-open{overflow:hidden}
 <div class="wrap">
   <header>
     <div>
-      <h1>健康記錄機器人<span class="ver" title="2026-12-12：修正問 AI 複製內容停在第一張圖的問題">V1.4.11</span><span class="sample" id="sampleTag">尚無資料</span></h1>
+      <h1>健康記錄機器人<span class="ver" title="2026-12-12：解說改成大視窗，左邊大圖、右邊解說、下方問 AI，右上角關閉此頁">V1.4.12</span><span class="sample" id="sampleTag">尚無資料</span></h1>
       <p class="sub" id="metaLine"></p>
     </div>
     <div class="hbtns">
@@ -858,8 +870,8 @@ function arrow(x,y,up,cls){
     :"M"+(x-4)+" "+(y-13)+"L"+(x+3)+" "+(y-6)+"M"+(x+3)+" "+(y-10.5)+"L"+(x+3)+" "+(y-6)+"L"+(x-1.5)+" "+(y-6);
   return'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>';
 }
-function spark(se){
-  var P=se.num,W=320,H=104,L=34,R=10,T=20,B=18;
+function spark(se,big){ /* big：解說視窗的大圖（V1.4.12），字和點放大，並標出每一點的數值 */
+  var P=se.num,W=big?680:320,H=big?400:104,L=big?54:34,R=big?24:10,T=big?30:20,B=big?34:18,FS=big?14:10;
   var ref=null;for(var i=P.length-1;i>=0&&!ref;i--)ref=P[i].ref;
   var vs=P.map(function(p){return p.v}),mn=Math.min.apply(null,vs),mx=Math.max.apply(null,vs);
   var lo=ref&&ref.lo!=null?ref.lo:null,hi=ref&&ref.hi!=null&&ref.hi<=Math.max(mx,1e-9)*3?ref.hi:null;
@@ -873,13 +885,15 @@ function spark(se){
   if(ref&&(lo!=null||hi!=null))g+='<rect x="'+L+'" y="'+bt.toFixed(1)+'" width="'+(W-L-R)+'" height="'+Math.max(0,bb-bt).toFixed(1)+'" fill="var(--accent-soft)"/>';
   g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+(H-B)+'" y2="'+(H-B)+'" stroke="var(--line)"/>';
   var path=P.map(function(p,i){return(i?"L":"M")+X(ts[i]).toFixed(1)+" "+Y(p.v).toFixed(1)}).join(" ");
-  g+='<path d="'+path+'" fill="none" stroke="var(--accent)" stroke-width="1.6"/>';
+  g+='<path d="'+path+'" fill="none" stroke="var(--accent)" stroke-width="'+(big?2.6:1.6)+'"/>';
   P.forEach(function(p,i){var last=i===P.length-1,bad=p.f==="hi"||p.f==="lo";
-    g+='<circle cx="'+X(ts[i]).toFixed(1)+'" cy="'+Y(p.v).toFixed(1)+'" r="'+(last?4:2.6)+'" fill="'+(bad?"var(--crit)":"var(--accent)")+'"'+(last?' stroke="var(--surface)" stroke-width="1.5"':"")+'><title>'+esc(fmtD(p.date)+"　"+p.raw)+'</title></circle>'});
+    g+='<circle cx="'+X(ts[i]).toFixed(1)+'" cy="'+Y(p.v).toFixed(1)+'" r="'+(big?(last?6.5:4.5):(last?4:2.6))+'" fill="'+(bad?"var(--crit)":"var(--accent)")+'"'+(last?' stroke="var(--surface)" stroke-width="1.5"':"")+'><title>'+esc(fmtD(p.date)+"　"+p.raw)+'</title></circle>'});
   P.forEach(function(p,i){if(!i)return;var t=trend(se.code,P[i-1],p);if(t)g+=arrow(+X(ts[i]).toFixed(1),+Y(p.v).toFixed(1),p.v>P[i-1].v,t)});
-  var tx=function(x,y,s,a){return'<text x="'+x+'" y="'+y+'" font-size="10" fill="var(--muted)" text-anchor="'+a+'">'+esc(s)+'</text>'};
-  g+=tx(L-4,Y(mx)+3,String(mx),"end");if(mn!==mx&&Math.abs(Y(mn)-Y(mx))>11)g+=tx(L-4,Y(mn)+3,String(mn),"end");
-  g+=tx(L,H-5,fmtD(P[0].date).slice(0,7),"start");if(P.length>1)g+=tx(W-R,H-5,fmtD(P[P.length-1].date).slice(0,7),"end");
+  var tx=function(x,y,s,a,c,w){return'<text x="'+x+'" y="'+y+'" font-size="'+FS+'" fill="'+(c||"var(--muted)")+'" text-anchor="'+a+'"'+(w?' font-weight="700"':"")+'>'+esc(s)+'</text>'};
+  g+=tx(L-6,Y(mx)+4,String(mx),"end");if(mn!==mx&&Math.abs(Y(mn)-Y(mx))>FS+1)g+=tx(L-6,Y(mn)+4,String(mn),"end");
+  if(big&&ref){if(hi!=null&&hi<y1&&hi>y0)g+=tx(W-R,Y(hi)-5,"上限 "+hi,"end","var(--good)");if(lo!=null&&lo>y0&&lo<y1)g+=tx(W-R,Y(lo)+FS+2,"下限 "+lo,"end","var(--good)")}
+  if(big&&P.length<=24){var step=P.length>12?2:1;P.forEach(function(p,i){if(i%step&&i!==P.length-1)return;var bad=p.f==="hi"||p.f==="lo";g+=tx(+X(ts[i]).toFixed(1),+(Y(p.v)-(i?17:11)).toFixed(1),p.raw,"middle",bad?"var(--crit)":"var(--ink)",i===P.length-1)})}
+  g+=tx(L,H-8,fmtD(P[0].date).slice(0,big?10:7),"start");if(P.length>1)g+=tx(W-R,H-8,fmtD(P[P.length-1].date).slice(0,big?10:7),"end");
   return'<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(se.name)+' 趨勢圖">'+g+'</svg>';
 }
 var pill=function(f){return f==="hi"?'<span class="pill hi">偏高</span>':f==="lo"?'<span class="pill lo">偏低</span>':f==="ok"?'<span class="pill ok">範圍內</span>':""};
@@ -1157,6 +1171,8 @@ function openLabInfo(k,ai){
   $("liSub").textContent=info?(s.name!==info.zh?s.name+"　":"")+info.en:(s.sub&&s.sub!==s.name?s.sub:"");
   $("liMine").innerHTML='<div class="li-v"><strong>'+esc(lp.raw)+'</strong>'+pill(lp.f)+'</div><div class="sub">'+
     (lp.ref?"參考值 "+esc(refText(lp.ref))+"　":"")+"最近 "+esc(fmtD(lp.date))+"　共 "+s.pts.length+" 次"+(vs.length>1?"　最低 "+Math.min.apply(null,vs)+"、最高 "+Math.max.apply(null,vs):"")+(s.code?"　代碼 "+esc(s.code):"")+'</div>';
+  $("liChart").innerHTML=s.num.length>=2?spark(s,true):'<p class="sub">數值少於兩次或為文字結果，無法畫曲線。</p>';
+  $("liHist").innerHTML='<div class="scroll"><table><thead><tr><th>檢驗日期</th><th class="num">結果</th><th>判讀</th><th>參考值</th><th>院所</th></tr></thead><tbody>'+s.pts.slice().reverse().map(function(q){return'<tr><td>'+esc(fmtD(q.date))+'</td><td class="num"><strong>'+esc(q.raw)+'</strong></td><td>'+pill(q.f)+'</td><td>'+esc(refText(q.ref))+'</td><td>'+esc(q.inst)+'</td></tr>'}).join("")+'</tbody></table></div>';
   $("liBody").innerHTML=info?sec("這是什麼",info.what)+sec("代表什麼",info.mean)+sec("偏高可能的原因",info.hi,"hi")+sec("偏低可能的原因",info.lo,"lo")+sec("小提醒",info.tip,"tip"):
     '<p class="sub">這個項目還沒有內建的中文解說。可以用下面的「問 AI」詢問。</p>';
   $("liQ").value="";liSay("");liPrev();liPickHide();
@@ -1914,7 +1930,7 @@ function ioAuto(){var empty=!!state.sample,pref=null;try{pref=localStorage.getIt
   if(empty)ioSet(true,false);else if(ioFirst)ioSet(pref==="1",false);ioFirst=false}
 document.addEventListener("dragenter",function(ev){if(ev.dataTransfer&&[].indexOf.call(ev.dataTransfer.types||[],"Files")>=0&&$("drop").hidden)ioSet(true,false)});
 /* ---------- 自動更新：資料夾裡的程式換新版時，開著的頁面自己重新載入，不用重新開啟 ---------- */
-var APP_VER="1.4.11";
+var APP_VER="1.4.12";
 function verCheck(){
   if(document.hidden)return;
   var old=document.getElementById("verProbe");if(old)old.remove();
