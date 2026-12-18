@@ -40,6 +40,7 @@
 - `lib/`：Excel 元件（SheetJS）、文字辨識（tesseract.js）與繁中／英文字庫
 - `manifest.webmanifest`、`sw.js`、`icons/`：安裝成 App 與離線使用
 - `health_bank_to_excel.py`：把健康存摺 XML 轉成含公式的 Excel（`python health_bank_to_excel.py 健康存摺.xml 輸出.xlsx`，需安裝 openpyxl）
+- `個人資料/`（本機自建，不在 repo 內）：建議把健康存摺 XML、匯出 Excel、照片、檢驗報告 PDF、回診用藥紀錄、JSON 備份放在這裡，並在 `.git/info/exclude` 加上 `個人資料/` 和 `*.url`，避免個人健康資料被推上 GitHub（`.gitignore` 只擋 xml/xlsx/json 等，擋不到 PDF、照片和 zip）
 
 ## 隱私
 
